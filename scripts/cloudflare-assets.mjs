@@ -6,7 +6,7 @@ import { extname, join } from 'node:path';
 
 const root = '.cloudflare/output/v1/workers/default';
 const assets = join(root, 'assets');
-const mime = { '.html': 'text/html', '.js': 'application/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.jpg': 'image/jpeg', '.woff2': 'font/woff2', '.txt': 'text/plain', '.zip': 'application/zip' };
+const mime = { '.html': 'text/html', '.js': 'application/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.png': 'image/png', '.ico': 'image/x-icon', '.jpg': 'image/jpeg', '.woff2': 'font/woff2', '.txt': 'text/plain', '.zip': 'application/zip' };
 async function walk(dir, prefix = '') {
   const list = [];
   for (const file of await readdir(dir, { withFileTypes: true })) {
