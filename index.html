@@ -118,24 +118,27 @@
     </dialog>
     <dialog class="safari-setup-dialog" id="safari-setup-dialog" aria-labelledby="safari-setup-title">
       <div class="dialog-heading"><div><p class="eyebrow">YOUR NEW SAFARI HOMEPAGE</p><h2 id="safari-setup-title">Make Salve your new tab.</h2></div><button type="button" class="close-button" id="close-safari-setup" aria-label="Close Safari setup">×</button></div>
-      <p class="setup-intro">One small change in Safari, then a quieter beginning with every new tab.</p>
-      <label for="safari-setup-url">Your Salve address</label>
-      <div class="safari-copy-row"><input type="text" id="safari-setup-url" readonly spellcheck="false" /><button type="button" class="setup-guide-button" id="copy-safari-url">Copy address</button></div>
-      <p class="field-note safari-copy-status" id="safari-copy-status" role="status" aria-live="polite"></p>
-      <ol class="safari-setup-steps">
-        <li>Open <strong>Safari → Settings → General</strong>. <span>You can press <kbd>⌘</kbd> <kbd>,</kbd> to open Settings.</span></li>
-        <li>Paste the address into <strong>Homepage</strong>.</li>
-        <li>For <strong>New tabs open with</strong>, choose <strong>Homepage</strong>. <span>You can choose Homepage for new windows, too.</span></li>
-        <li>Open a new tab with <kbd>⌘</kbd> <kbd>T</kbd> to enjoy Salve.</li>
-      </ol>
-      <figure class="safari-settings-preview">
-        <a href="/safari-settings.png" target="_blank" rel="noopener noreferrer" aria-label="View the Safari General settings screenshot at full size">
-          <img src="/safari-settings.png" alt="Safari General settings showing the Homepage field and New tabs open with menu." width="1896" height="1342" loading="lazy" decoding="async" />
-        </a>
-        <figcaption>Safari → Settings → General. Select the screenshot to view it full size.</figcaption>
-      </figure>
-      <p class="field-note">Safari asks you to change these settings yourself. You only need to do this once.</p>
-      <button type="button" class="save-button" id="safari-setup-done">Got it</button>
+      <div class="safari-setup-layout">
+        <div class="safari-setup-instructions">
+          <p class="setup-intro">One small change in Safari, then a quieter beginning with every new tab.</p>
+          <label for="safari-setup-url">Your Salve address</label>
+          <div class="safari-copy-row"><input type="text" id="safari-setup-url" readonly spellcheck="false" /><button type="button" class="setup-guide-button" id="copy-safari-url">Copy address</button></div>
+          <p class="field-note safari-copy-status" id="safari-copy-status" role="status" aria-live="polite"></p>
+          <ol class="safari-setup-steps">
+            <li>Open <strong>Safari → Settings → General</strong>. <span>You can press <kbd>⌘</kbd> <kbd>,</kbd> to open Settings.</span></li>
+            <li>Paste the address into <strong>Homepage</strong>.</li>
+            <li>For <strong>New tabs open with</strong>, choose <strong>Homepage</strong>. <span>You can choose Homepage for new windows, too.</span></li>
+            <li>Open a new tab with <kbd>⌘</kbd> <kbd>T</kbd> to enjoy Salve.</li>
+          </ol>
+          <p class="field-note">Safari asks you to change these settings yourself. You only need to do this once.</p>
+        </div>
+        <figure class="safari-settings-preview">
+          <a href="/safari-settings.png" target="_blank" rel="noopener noreferrer" aria-label="View the Safari General settings screenshot at full size">
+            <img src="/safari-settings.png" alt="Safari General settings showing the Homepage field and New tabs open with menu." width="1896" height="1342" loading="lazy" decoding="async" />
+          </a>
+        </figure>
+      </div>
+      <div class="safari-setup-actions"><button type="button" class="save-button" id="safari-setup-done">Got it</button></div>
     </dialog>
     <script type="module" src="/src/main.ts"></script>
   </body>
