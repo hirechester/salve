@@ -17,6 +17,10 @@ Inspired by the calm of old Leoh and Momentum, Salve gives your browser a place 
 
 No account to create. No dashboard to organize. Your preferences stay in your browser.
 
+![Salve new tab with a mountain landscape, clock, New York weather, daily Gospel, and Saint Andrew invocation](docs/screenshots/new-tab.jpg)
+
+*Your day, with a little room to breathe.*
+
 ## The day, at a glance
 
 A large clock and local date anchor the page, with the details you want close by:
@@ -119,6 +123,8 @@ The extension itself is currently **v1.0.2**. If a future update changes the ext
 ## Make it yours
 
 Open the bottom-right Settings icon to choose your wallpaper theme, font pairing, background dimming, clock format, temperature units, and which daily content appears.
+
+![Salve with Settings open, showing wallpaper themes, background dimming, font pairing, and weather preferences](docs/screenshots/settings.jpg)
 
 Preferences are saved in this browser, with no account or cross-device sync. Photos, weather, and daily reading details use online sources; built-in saint names and Scripture help keep daily content available when a source is temporarily unavailable.
 
