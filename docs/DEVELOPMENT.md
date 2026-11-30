@@ -57,6 +57,10 @@ The unpacked Chrome extension lives in `extension/`. It redirects new tabs to th
 
 `npm run build` packages the extension into two generated, Git-ignored assets: `public/salve-new-tab.zip` and `public/downloads/salve-new-tab-v<version>.zip`. The version comes from `extension/manifest.json`; bump it when the extension itself changes. Both ZIPs are published with the Worker. See the [README installation guide](../README.md#make-salve-your-new-tab) for loading the extension in Chrome.
 
+## Local wallpapers
+
+Settings accepts JPG, PNG, WebP and AVIF files up to 15 MB. The browser decodes a still frame, resizes to at most 2560 pixels, and encodes a JPEG under 2,000,000 characters for localStorage (`salve:local-wallpaper`). No file, filename, or metadata is transmitted. Writes must succeed before replacing the current view. The synchronous bootstrap restores the local image before first paint. While active, local images take precedence over cached Unsplash images; selection tracking, status requests, rotation, theme and pin controls are paused. Removing the image restores the prior theme and pin preference. Tabs follow local image changes through storage events. Browser/site storage clearing removes the image.
+
 ## Data and fallbacks
 
 - **Weather:** Open-Meteo US ZIP geocoding and current temperature, weather code, and day/night status. ZIP lookup is cached for a week; weather for 15 minutes. Missing ZIP shows **Set your location**. Failed refreshes label saved weather as cached.

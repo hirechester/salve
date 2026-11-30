@@ -3,9 +3,14 @@
 (() => {
   let image = '/wallpaper.jpg';
   try {
-    const saved = JSON.parse(localStorage.getItem('salve:photo') || 'null');
-    if (typeof saved?.photo?.url === 'string') {
-      const url = new URL(saved.photo.url);
+    const custom = localStorage.getItem('salve:local-wallpaper');
+    if (custom && custom.length <= 2000000 && /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(custom)) {
+      image = custom;
+      document.documentElement.setAttribute('data-local-wallpaper', '');
+      document.documentElement.style.setProperty('--wallpaper-image', `url(${JSON.stringify(image)})`);
+    } else {
+      const saved = JSON.parse(localStorage.getItem('salve:photo') || 'null');
+      const url = new URL(typeof saved?.photo?.url === 'string' ? saved.photo.url : '/wallpaper.jpg', location.origin);
       if (url.protocol === 'https:' && url.hostname === 'images.unsplash.com') {
         image = url.href;
         document.documentElement.style.setProperty('--wallpaper-image', `url(${JSON.stringify(image)})`);

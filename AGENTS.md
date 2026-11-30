@@ -10,6 +10,7 @@
 - Keep wallpaper categories alphabetically sorted by displayed name. Font pairings use self-hosted Google Fonts and persist before first paint.
 - Daily Saints follows the traditional pre-1970 calendar. Keep that provenance and the Daily Saints credit in Settings, without repeating them in the saint modal. Retain the complete 366-day name fallback and its license, and do not imply it is an official Church API.
 - Personal settings stay local. Never commit API keys. `UNSPLASH_ACCESS_KEY` belongs in a Worker secret or ignored `.dev.vars` file.
+- Local wallpaper uploads stay entirely in browser storage, restore before first paint, and override daily rotation until removed. Never send local images to Unsplash or the Worker.
 - Unsplash API photos must use returned image URLs, visible photographer/Unsplash credit, and selection tracking. Keep the bundled fallback usable without an API key.
 - Use the browser's local calendar date for daily behavior. LitCal date fields describe calendar days, not instants to shift into another timezone.
 

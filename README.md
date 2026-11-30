@@ -69,7 +69,9 @@ Find a background that suits the season or your mood. Salve includes **11 wallpa
 - **Set the mood.** Adjust background dimming so the photograph and text feel right together.
 - **Pick up where you left off.** Refreshing restores your chosen view without flashing a different wallpaper or fading between images.
 
-Photography comes from Unsplash, with a photographer credit in the corner.
+Prefer your own view? **Choose image** in Settings saves a photo only in this browser. It stays fixed across refreshes and new days, with daily rotation paused until you remove it. Replace or remove it at any time. Local images are never uploaded or sent to Unsplash; clearing site data removes them.
+
+Daily photography comes from Unsplash, with a photographer credit in the corner.
 
 ## Find your type
 

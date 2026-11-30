@@ -52,6 +52,13 @@
         <section class="settings-section">
           <h3>The view</h3>
           <p class="section-description">A new perspective, once a day.</p>
+          <div class="local-wallpaper">
+            <h4>Your own image</h4>
+            <p class="field-note">Choose a JPG, PNG, WebP, or AVIF (up to 15 MB). Saved immediately in this browser, never uploaded. Stays until you remove it.</p>
+            <input type="file" id="local-image" accept="image/jpeg,image/png,image/webp,image/avif" hidden />
+            <div class="local-image-actions"><button type="button" id="choose-local-image">Choose image</button><button type="button" id="remove-local-image" hidden>Remove image</button></div>
+            <p class="field-note" id="local-image-status" role="status" aria-live="polite"></p>
+          </div>
           <label for="theme">Wallpaper theme</label>
           <select id="theme" name="theme"></select>
           <p class="field-note" id="wallpaper-status">Checking daily wallpapers…</p>
