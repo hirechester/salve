@@ -1,2 +1,79 @@
-# salve
-Chrome new tab home page that mimics the old Leoh before it died
+# Salve
+
+A quieter beginning: a minimal personal new-tab page inspired by old Leoh. Scenic photography, a live clock, ZIP-based weather, the US Catholic liturgical calendar, and an attributed daily quote.
+
+**Live:** https://salve.me-9a6.workers.dev/
+
+## Use it as your new tab
+
+Chrome's startup-page setting does not replace every new tab. Salve includes a tiny Manifest V3 redirect extension, with no permissions or Web Store publication required.
+
+1. Download [salve-new-tab.zip](https://salve.me-9a6.workers.dev/salve-new-tab.zip) and extract it to a permanent folder.
+2. Open `chrome://extensions` and turn on **Developer mode**.
+3. Click **Load unpacked** and select the extracted folder containing `manifest.json`.
+4. Open a new tab. If Chrome asks whether to keep the new-tab change, choose **Keep it**.
+
+You can also load the `extension/` directory from this repository. Keep the folder where you installed it. Remove the extension to restore Chrome's standard new-tab page. If the deployment URL changes, update `extension/newtab.js` and the fallback link in `extension/newtab.html`, then rebuild.
+
+## Customize
+
+Open the bottom-right settings gear. Choose a wallpaper theme, pin the current image, adjust dimming, enter a five-digit US ZIP code, select °F/°C or a 24-hour clock, and show or hide Church celebrations and quotes. Click **Make it mine** to save. Settings stay in this browser; there are no accounts or cross-device sync.
+
+Photos rotate once per local calendar day. **Next wallpaper** selects another photo; **Keep this photo** pauses rotation. A new theme resumes rotation. Without Unsplash credentials, the bundled landscape remains available, and settings explain the connection status.
+
+## Connect Unsplash
+
+Register a developer application at https://unsplash.com/developers. In **Cloudflare → Workers & Pages → salve → Settings → Variables and Secrets**, add a **Secret** named `UNSPLASH_ACCESS_KEY` with the application's **Access Key**, then deploy the saved setting. Reload Salve to enable themed wallpapers. The separate Unsplash Secret Key is not needed.
+
+For local development, put `UNSPLASH_ACCESS_KEY=your-access-key` in `.dev.vars` (ignored by Git). Never put the key in frontend code or GitHub. The Worker signs API requests; the browser receives photo URLs and public credits only.
+
+API photos remain hotlinked to Unsplash's image CDN. Each selected background triggers Unsplash's download-event endpoint. Credits link to the photographer and photo with referral parameters. Results are batched and cached; opening the same day's photo does not call the photo API again. See [Unsplash guidelines](https://help.unsplash.com/en/articles/2511245-unsplash-api-guidelines).
+
+## Development and deployment
+
+Node.js 24 and Python 3 (for packaging the extension ZIP) are required.
+
+```sh
+npm ci
+npm run dev
+npm run typecheck
+npm test
+npm run build
+npm run test:browser
+```
+
+The project uses TypeScript, Vite, the Cloudflare Vite plugin, and `cf`. Static assets serve directly from Workers Static Assets; `/api/*` invokes the Worker. Worker types are generated from `cloudflare.config.ts`. Frontend and Worker TypeScript checks are separate to avoid mixing browser and Workers DOM types. The Cloudflare CLI and Vite plugin are release candidates pinned in the lockfile.
+
+Browser tests can target the deployed Worker:
+
+```sh
+SALVE_TEST_URL=https://salve.me-9a6.workers.dev npm run test:browser
+```
+
+Playwright uses system Chromium when present; otherwise install its browser with `npx playwright install chromium`. Live tests read `HTTPS_PROXY` in proxy-based cloud environments. Node network requests may also need `NODE_USE_ENV_PROXY=1`.
+
+For cloud environments where the local Cloudflare preview runner cannot connect, or Chromium does not trust an environment proxy CA, use the non-mutating built-assets preview instead. It serves the production build locally and forwards API requests to the live Worker with normal system HTTPS certificate verification:
+
+```sh
+python3 scripts/preview.py
+SALVE_TEST_URL=http://localhost:3000 npm run test:browser
+```
+
+After checks pass, commit and push changes to GitHub, then deploy and verify the Worker. With a configured Cloudflare CLI login or `CLOUDFLARE_API_TOKEN`:
+
+```sh
+npm run build
+npm run deploy -- --prebuilt --mode production
+```
+
+The initial deployment used the connected Cloudflare API because this environment has connector authorization rather than a CLI token. `scripts/cloudflare-assets.mjs` emits the build manifest, uploads requested assets using a session JWT through hidden stdin, and emits the bundle for multipart upload. No credentials are stored on disk. Preserve existing `secret_text` bindings when uploading the Worker.
+
+## Data and fallbacks
+
+- **Weather:** Open-Meteo US ZIP geocoding and current temperature, weather code, and day/night status. ZIP lookup is cached for a week; weather for 15 minutes. Missing ZIP shows **Set your location**. Failed refreshes label saved weather as cached.
+- **Celebrations:** stable [LitCal v5](https://litcal.johnromanodorazio.com/dist/), English US national calendar, civil year. Yearly calendars are cached for a day. Select the browser's calendar day using year/month/day fields; omit vigil Masses and display the highest-ranked celebration. Click for other applicable celebrations. The dot shows the celebration's color, which can differ from the season's color.
+- **Quotes:** [Catholic Readings API](https://github.com/cpbjr/catholic-readings-api), a community source. Use the matching date's short quote and attribution when available, linking to source JSON. Coverage and attribution quality depend on that data. Otherwise use bundled public-domain Douay-Rheims Scripture. Its Psalm numbering differs from many modern translations. Quote availability does not affect the calendar.
+- **Wallpapers:** Unsplash landscape photos in Mixed nature, Mountains, Forests, Ocean, or Churches & sacred architecture. Search results are not manually curated. Metadata is cached for six hours; current photo and unused pool are saved locally. Failures keep the current background. Without an API key, a licensed, manually selected Luca Bravo landscape is bundled locally; it is not sourced through the API. Credit: [Luca Bravo on Unsplash](https://unsplash.com/@lucabravo). [Unsplash license](https://unsplash.com/license).
+- **Fonts:** Inter and Newsreader are self-hosted under the SIL Open Font License. License files are in `public/fonts/`.
+
+No geolocation permission is needed. Weather requests transmit the chosen ZIP to the Worker and Open-Meteo; API wallpapers load images from Unsplash. Worker logs and traces are enabled. The hosted page is public, while settings and photo choices stay in each browser. No personal information is embedded in the page.

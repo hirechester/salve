@@ -1,0 +1,104 @@
+import { celebrationsForDate, fallbackQuote, themes, validDate, type Day, type Photo, type Weather } from './shared';
+
+class ApiError extends Error {
+  constructor(message: string, public status = 502) { super(message); }
+}
+function json(data: unknown, status = 200, ttl = 0): Response {
+  return Response.json(data, { status, headers: { 'Cache-Control': ttl ? `public, max-age=${ttl}` : 'no-store', 'X-Content-Type-Options': 'nosniff' } });
+}
+async function upstream<T>(url: string, options: RequestInit = {}): Promise<T> {
+  const response = await fetch(url, { ...options, signal: AbortSignal.timeout(8000) });
+  if (!response.ok) throw new ApiError('This source is temporarily unavailable. Please try again shortly.');
+  return response.json() as Promise<T>;
+}
+async function cached<T>(url: string, ttl: number, ctx: ExecutionContext, load: () => Promise<T>): Promise<T> {
+  const cache = caches.default;
+  const key = new Request(url);
+  const hit = await cache.match(key);
+  if (hit) return hit.json() as Promise<T>;
+  const value = await load();
+  ctx.waitUntil(cache.put(key, json(value, 200, ttl)).catch(() => console.warn(JSON.stringify({ event: 'cache_write_failed' }))));
+  return value;
+}
+async function dayData(date: string, origin: string, ctx: ExecutionContext): Promise<Day> {
+  const year = date.slice(0, 4);
+  const quoteUrl = `https://cpbjr.github.io/catholic-readings-api/liturgical-calendar/${year}/${date.slice(5)}.json`;
+  const [calendar, devotional] = await Promise.allSettled([
+    cached(`${origin}/_cache/calendar/US/${year}`, 86400, ctx, () => upstream<{ litcal: Parameters<typeof celebrationsForDate>[0] }>(`https://litcal.johnromanodorazio.com/api/v5/calendar/nation/US/${year}?year_type=CIVIL`, { headers: { Accept: 'application/json', 'Accept-Language': 'en-US' } })),
+    cached(`${origin}/_cache/quote/${date}`, 86400, ctx, () => upstream<{ date: string; celebration?: { name?: string; quote?: string } }>(quoteUrl)),
+  ]);
+  const events = calendar.status === 'fulfilled' && Array.isArray(calendar.value.litcal) ? celebrationsForDate(calendar.value.litcal, date) : [];
+  let quote = fallbackQuote(date);
+  if (devotional.status === 'fulfilled' && devotional.value.date === date) {
+    const c = devotional.value.celebration;
+    if (typeof c?.quote === 'string' && c.quote.trim().length > 5 && c.quote.length < 300 && c.name) {
+      quote = { text: c.quote.trim().replace(/^[“"]|[”"]$/g, ''), attribution: c.name, url: quoteUrl };
+    }
+  }
+  return { date, events, quote, calendarAvailable: events.length > 0 };
+}
+async function weatherData(zip: string, units: string, origin: string, ctx: ExecutionContext): Promise<Weather> {
+  const place = await cached(`${origin}/_cache/zip/${zip}`, 604800, ctx, async () => {
+    const data = await upstream<{ results?: { name: string; country_code: string; latitude: number; longitude: number; postcodes?: string[] }[] }>(`https://geocoding-api.open-meteo.com/v1/search?name=${zip}&count=10&language=en&format=json&countryCode=US`);
+    const found = data.results?.find(r => r.country_code === 'US' && r.postcodes?.includes(zip));
+    if (!found) throw new ApiError('That ZIP code wasn’t found. Please check it and try again.', 404);
+    return found;
+  });
+  return cached(`${origin}/_cache/weather/${zip}/${units}`, 900, ctx, async () => {
+    const d = await upstream<{ current: { temperature_2m: number; weather_code: number; is_day: number } }>(`https://api.open-meteo.com/v1/forecast?latitude=${place.latitude}&longitude=${place.longitude}&current=temperature_2m,weather_code,is_day&temperature_unit=${units}&timezone=auto`);
+    if (!d.current || !Number.isFinite(d.current.temperature_2m)) throw new ApiError('Weather is temporarily unavailable.');
+    return { temperature: Math.round(d.current.temperature_2m), code: d.current.weather_code, isDay: !!d.current.is_day, place: place.name, units };
+  });
+}
+type UnsplashPhoto = { id: string; urls: { regular: string; raw: string }; alt_description: string; user: { name: string; links: { html: string } }; links: { html: string } };
+async function photoData(theme: keyof typeof themes, origin: string, env: Env, ctx: ExecutionContext): Promise<Photo[]> {
+  if (!env.UNSPLASH_ACCESS_KEY) throw new ApiError('Daily wallpapers will be available once Unsplash is connected. Enjoy the scenic background in the meantime.', 503);
+  return cached(`${origin}/_cache/photos/${theme}`, 21600, ctx, async () => {
+    const list = await upstream<UnsplashPhoto[]>(`https://api.unsplash.com/photos/random?count=20&orientation=landscape&content_filter=high&query=${encodeURIComponent(themes[theme])}`, { headers: { Authorization: `Client-ID ${env.UNSPLASH_ACCESS_KEY}`, 'Accept-Version': 'v1' } });
+    if (!Array.isArray(list) || !list.length) throw new ApiError('No photos were found. Please try another theme.');
+    return list.filter(p => /^https:\/\/images\.unsplash\.com\//.test(p.urls?.regular)).map(p => ({ id: p.id, url: p.urls.regular.replace(/([?&])w=\d+/, '$1w=2560'), author: p.user.name, profile: p.user.links.html, link: p.links.html, description: p.alt_description || 'Scenic wallpaper' }));
+  });
+}
+export default {
+  async fetch(request, env, ctx): Promise<Response> {
+    const url = new URL(request.url);
+    if (!url.pathname.startsWith('/api/')) return env.ASSETS.fetch(request);
+    try {
+      if (url.pathname === '/api/photos/selected') {
+        if (request.method !== 'POST') return json({ error: 'Method not allowed' }, 405);
+        if (request.headers.get('Origin') !== url.origin) return json({ error: 'Invalid origin' }, 403);
+        if (!env.UNSPLASH_ACCESS_KEY) return json({ error: 'Unsplash is not configured' }, 503);
+        const id = url.searchParams.get('id') || '';
+        if (!/^[A-Za-z0-9_-]{6,40}$/.test(id)) return json({ error: 'Invalid photo' }, 400);
+        const tracked = await fetch(`https://api.unsplash.com/photos/${id}/download`, { headers: { Authorization: `Client-ID ${env.UNSPLASH_ACCESS_KEY}`, 'Accept-Version': 'v1' }, signal: AbortSignal.timeout(8000) });
+        if (!tracked.ok) throw new ApiError('Could not register the photo selection.');
+        await tracked.body?.cancel();
+        return json({ ok: true });
+      }
+      if (request.method !== 'GET') return json({ error: 'Method not allowed' }, 405);
+      if (url.pathname === '/api/status') return json({ wallpapersConfigured: !!env.UNSPLASH_ACCESS_KEY });
+      if (url.pathname === '/api/day') {
+        const date = url.searchParams.get('date') || '';
+        if (!validDate(date)) return json({ error: 'Use a valid YYYY-MM-DD date.' }, 400);
+        const data = await dayData(date, url.origin, ctx);
+        return json(data, 200, data.calendarAvailable ? 3600 : 0);
+      }
+      if (url.pathname === '/api/weather') {
+        const zip = url.searchParams.get('zip') || '';
+        const units = url.searchParams.get('units') || 'fahrenheit';
+        if (!/^\d{5}$/.test(zip) || !['fahrenheit', 'celsius'].includes(units)) return json({ error: 'Enter a five-digit US ZIP code and valid temperature units.' }, 400);
+        return json(await weatherData(zip, units, url.origin, ctx), 200, 900);
+      }
+      if (url.pathname === '/api/photos') {
+        const theme = url.searchParams.get('theme') || 'nature';
+        if (!Object.hasOwn(themes, theme)) return json({ error: 'Unknown wallpaper theme.' }, 400);
+        return json({ photos: await photoData(theme as keyof typeof themes, url.origin, env, ctx) }, 200, 3600);
+      }
+      return json({ error: 'Not found' }, 404);
+    } catch (error) {
+      const status = error instanceof ApiError ? error.status : 502;
+      console.warn(JSON.stringify({ event: 'api_request_failed', path: url.pathname, status }));
+      return json({ error: error instanceof ApiError ? error.message : 'This service is taking a moment. Please try again shortly.' }, status);
+    }
+  },
+} satisfies ExportedHandler<Env>;
