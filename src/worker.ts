@@ -1,4 +1,4 @@
-import { celebrationsForDate, fallbackQuote, parseSaintNames, saintsForDate, themes, validDate, type Day, type Photo, type Weather } from './shared';
+import { celebrationsForDate, fallbackQuote, gospelForDate, parseSaintNames, saintsForDate, themes, validDate, type Day, type Photo, type SaintDetails, type Weather } from './shared';
 import { usStateAbbreviations } from './us-states';
 
 class ApiError extends Error {
@@ -24,7 +24,7 @@ async function cached<T>(url: string, ttl: number, ctx: ExecutionContext, load: 
 async function dayData(date: string, origin: string, ctx: ExecutionContext): Promise<Day> {
   const year = date.slice(0, 4);
   const quoteUrl = `https://cpbjr.github.io/catholic-readings-api/liturgical-calendar/${year}/${date.slice(5)}.json`;
-  const [calendar, devotional, dailySaints] = await Promise.allSettled([
+  const [calendar, devotional, dailySaints, readings] = await Promise.allSettled([
     cached(`${origin}/_cache/calendar/US/${year}`, 86400, ctx, () => upstream<{ litcal: Parameters<typeof celebrationsForDate>[0] }>(`https://litcal.johnromanodorazio.com/api/v5/calendar/nation/US/${year}?year_type=CIVIL`, { headers: { Accept: 'application/json', 'Accept-Language': 'en-US' } })),
     cached(`${origin}/_cache/quote/${date}`, 86400, ctx, () => upstream<{ date: string; celebration?: { name?: string; quote?: string } }>(quoteUrl)),
     cached(`${origin}/_cache/saints/${date.slice(5)}`, 86400, ctx, async () => {
@@ -33,6 +33,7 @@ async function dayData(date: string, origin: string, ctx: ExecutionContext): Pro
       if (!names.length) throw new ApiError('Daily saints are temporarily unavailable.');
       return names;
     }),
+    cached(`${origin}/_cache/readings/${date}`, 86400, ctx, () => upstream<{ date: string; readings?: { gospel?: string } }>(`https://cpbjr.github.io/catholic-readings-api/readings/${year}/${date.slice(5)}.json`)),
   ]);
   const events = calendar.status === 'fulfilled' && Array.isArray(calendar.value.litcal) ? celebrationsForDate(calendar.value.litcal, date) : [];
   let quote = fallbackQuote(date);
@@ -43,7 +44,45 @@ async function dayData(date: string, origin: string, ctx: ExecutionContext): Pro
     }
   }
   const saints = dailySaints.status === 'fulfilled' ? dailySaints.value : saintsForDate(date);
-  return { date, events, saints, saintsSource: dailySaints.status === 'fulfilled' ? 'live' : 'bundled', quote, calendarAvailable: events.length > 0 };
+  const gospelReference = readings.status === 'fulfilled' && readings.value.date === date && typeof readings.value.readings?.gospel === 'string' ? readings.value.readings.gospel.trim() || null : null;
+  return { date, events, saints, saintsSource: dailySaints.status === 'fulfilled' ? 'live' : 'bundled', gospel: gospelForDate(date, gospelReference), quote, calendarAvailable: events.length > 0 };
+}
+async function saintDetails(date: string, origin: string, ctx: ExecutionContext): Promise<SaintDetails> {
+  const feastDay = new Date(`${date}T12:00:00Z`).toLocaleDateString('en-US', { month: 'long', day: 'numeric', timeZone: 'UTC' });
+  const fallback: SaintDetails = { name: saintsForDate(date)[0] || 'Saint of the day', feastDay, era: null, patronage: [], legacy: null, summary: null, wikipedia: null, image: null, imageCredit: null };
+  try {
+    const raw = await cached(`${origin}/_cache/saint-details/${date.slice(5)}`, 86400, ctx, async () => {
+      const data = await upstream<{ date: string; saints?: Record<string, unknown>[] }>(`https://acoci86.github.io/daily-saints/api/v1/saints/${date.slice(5)}.json`);
+      if (!parseSaintNames(data, date).length) throw new ApiError('Saint details are temporarily unavailable.');
+      return data;
+    });
+    const name = parseSaintNames(raw, date)[0];
+    const entry = raw.saints?.find(s => s?.name === name);
+    if (!entry) return fallback;
+    const text = (value: unknown, limit = 500) => typeof value === 'string' && value.trim() ? value.trim().slice(0, limit) : null;
+    const result: SaintDetails = {
+      ...fallback, name, era: text(entry.era), legacy: text(entry.legacy), summary: text(entry.summary, 20000),
+      patronage: Array.isArray(entry.patronage) ? entry.patronage.flatMap(p => text(p, 200) ? [text(p, 200)!] : []).slice(0, 30) : [],
+      wikipedia: typeof entry.wikipedia === 'string' && entry.wikipedia.startsWith('https://en.wikipedia.org/wiki/') ? entry.wikipedia : null,
+    };
+    if (typeof entry.image === 'string' && /^\/images\/[^/?#]+$/.test(entry.image) && !entry.image.includes('..')) {
+      try {
+        const credits = await cached(`${origin}/_cache/saint-image-credits`, 86400, ctx, async () => {
+          const response = await fetch('https://raw.githubusercontent.com/ACoci86/daily-saints/main/IMAGE-CREDITS.md', { signal: AbortSignal.timeout(8000) });
+          if (!response.ok) throw new ApiError('Image credits are temporarily unavailable.');
+          return response.text();
+        });
+        const file = entry.image.slice('/images/'.length);
+        const row = credits.split('\n').find(line => line.includes(`\`${file}\``));
+        const match = row?.match(/^\|.*?\| `([^`]+)` \| \[.*?\]\((.*?)\) \| ([^|]+) \| (.*?) \|$/);
+        if (match && match[2].startsWith('https://commons.wikimedia.org/wiki/')) {
+          result.image = `https://acoci86.github.io/daily-saints${entry.image}`;
+          result.imageCredit = { author: match[4].trim(), license: match[3].trim(), url: match[2] };
+        }
+      } catch { /* Show the biography without an uncredited image. */ }
+    }
+    return result;
+  } catch { return fallback; }
 }
 async function weatherData(zip: string, units: string, origin: string, ctx: ExecutionContext): Promise<Weather> {
   const place = await cached(`${origin}/_cache/zip/${zip}`, 604800, ctx, async () => {
@@ -91,6 +130,11 @@ export default {
         if (!validDate(date)) return json({ error: 'Use a valid YYYY-MM-DD date.' }, 400);
         const data = await dayData(date, url.origin, ctx);
         return json(data, 200, data.calendarAvailable ? 3600 : 0);
+      }
+      if (url.pathname === '/api/saint') {
+        const date = url.searchParams.get('date') || '';
+        if (!validDate(date)) return json({ error: 'Use a valid YYYY-MM-DD date.' }, 400);
+        return json(await saintDetails(date, url.origin, ctx));
       }
       if (url.pathname === '/api/weather') {
         const zip = url.searchParams.get('zip') || '';

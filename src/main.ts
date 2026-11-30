@@ -1,5 +1,5 @@
 import './style.css';
-import { defaults, fallbackQuote, localDate, normalizeSettings, saintLabel, saintsForDate, themeLabels, type Day, type Photo, type Settings, type Weather } from './shared';
+import { defaults, fallbackQuote, gospelForDate, localDate, normalizeSettings, saintInvocation, saintLabel, saintsForDate, themeLabels, type Day, type Photo, type SaintDetails, type Settings, type Weather } from './shared';
 import { createFontPicker } from './font-picker';
 
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
@@ -19,6 +19,8 @@ let weatherGeneration = 0;
 let dayGeneration = 0;
 let currentPhoto = storage.get<{ photo: Photo; date: string; theme: string }>('photo');
 const settingsDialog = $<HTMLDialogElement>('settings-dialog');
+const saintDialog = $<HTMLDialogElement>('saint-dialog');
+let saintRequest = 0;
 for (const [value, label] of Object.entries(themeLabels).sort((a, b) => a[1].localeCompare(b[1]))) select('theme').add(new Option(label, value));
 const fontPicker = createFontPicker($('font-picker'));
 const svg = (content: string) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${content}</svg>`;
@@ -67,14 +69,19 @@ function clock() {
 function renderDay() {
   const primary = day?.events?.[0];
   const saint = (day?.saints || saintsForDate(today))[0];
-  $('celebration').hidden = !settings.showCalendar || !saint;
+  $('celebration').hidden = !settings.showCalendar;
   $('day-unavailable').hidden = !settings.showCalendar || day?.calendarAvailable !== false;
   $('daily-quote').hidden = !settings.showQuote;
   const quote = day?.quote || fallbackQuote(today);
   $('quote-text').textContent = `“${quote.text}”`;
   $('quote-source').textContent = quote.attribution;
-  $('celebration-name').textContent = saint ? saintLabel(saint) : '';
-  $('celebration-subtitle').textContent = primary ? [primary.name, primary.season].filter(Boolean).join(' · ') : '';
+  $('celebration-name').textContent = primary?.name || '';
+  $('celebration-name').hidden = !primary;
+  const gospel = day?.gospel || gospelForDate(today);
+  $('daily-gospel').textContent = gospel.reference ? `Today’s Gospel · ${gospel.reference}` : 'Today’s Gospel';
+  $<HTMLAnchorElement>('daily-gospel').href = gospelForDate(today, gospel.reference).url;
+  $('saint-invocation').textContent = saint ? saintInvocation(saint) : '';
+  $('saint-invocation').hidden = !saint;
 }
 async function loadDay() {
   const generation = ++dayGeneration;
@@ -83,7 +90,7 @@ async function loadDay() {
   if (cached?.date === date) { day = cached; renderDay(); }
   if (!settings.showCalendar && !settings.showQuote) return;
   try {
-    const data = await api<Day>(`/api/day?date=${date}&v=3`);
+    const data = await api<Day>(`/api/day?date=${date}&v=4`);
     if (generation !== dayGeneration || date !== today) return;
     day = data;
     storage.set('day', day);
@@ -94,6 +101,54 @@ async function loadDay() {
     renderDay();
   }
 }
+function renderSaintDetails(details: SaintDetails) {
+  $('saint-modal-name').textContent = saintLabel(details.name);
+  $('saint-feast-day').textContent = details.feastDay;
+  for (const [id, value] of [['saint-era', details.era], ['saint-legacy', details.legacy]] as const) {
+    $(id).textContent = value || '';
+    $(id).hidden = !value;
+  }
+  $('saint-summary').textContent = details.summary || 'A biography isn’t available right now. Please try again later.';
+  $('saint-patronage').textContent = details.patronage.join(', ');
+  $('saint-patronage-section').hidden = !details.patronage.length;
+  const wiki = $<HTMLAnchorElement>('saint-wikipedia');
+  wiki.hidden = !details.wikipedia;
+  if (details.wikipedia) wiki.href = details.wikipedia;
+  const image = $<HTMLImageElement>('saint-image');
+  const hasImage = !!details.image && !!details.imageCredit;
+  $('saint-portrait').hidden = !hasImage;
+  if (hasImage) {
+    image.alt = saintLabel(details.name);
+    image.src = details.image!;
+    const credit = $<HTMLAnchorElement>('saint-image-credit');
+    credit.textContent = `${details.imageCredit!.author} · ${details.imageCredit!.license}`;
+    credit.href = details.imageCredit!.url;
+  } else image.removeAttribute('src');
+  $('saint-sidebar').hidden = !hasImage && !details.patronage.length;
+  $('saint-article').classList.toggle('no-sidebar', $('saint-sidebar').hidden);
+}
+async function openSaint() {
+  const date = today;
+  const name = (day?.saints || saintsForDate(date))[0];
+  if (!name) return;
+  const request = ++saintRequest;
+  renderSaintDetails({ name, feastDay: new Date(`${date}T12:00:00`).toLocaleDateString('en-US', { month: 'long', day: 'numeric' }), era: null, patronage: [], legacy: null, summary: 'Loading biography…', wikipedia: null, image: null, imageCredit: null });
+  saintDialog.showModal();
+  try {
+    const details = await api<SaintDetails>(`/api/saint?date=${date}`);
+    if (request === saintRequest && saintDialog.open) renderSaintDetails(details);
+  } catch {
+    if (request === saintRequest && saintDialog.open) $('saint-summary').textContent = 'A biography isn’t available right now. Please try again later.';
+  }
+}
+$('saint-invocation').addEventListener('click', () => { void openSaint(); });
+$('close-saint').addEventListener('click', () => saintDialog.close());
+saintDialog.addEventListener('close', () => { saintRequest++; });
+$<HTMLImageElement>('saint-image').addEventListener('error', () => {
+  $('saint-portrait').hidden = true;
+  $('saint-sidebar').hidden = $('saint-patronage-section').hidden;
+  $('saint-article').classList.toggle('no-sidebar', $('saint-sidebar').hidden);
+});
 function weatherIcon(data: Weather) {
   if (data.code <= 1) return data.isDay ? icons.sun : icons.moon;
   if ([71, 73, 75, 77, 85, 86].includes(data.code)) return icons.snow;
@@ -213,7 +268,7 @@ settingsDialog.addEventListener('close', () => {
   document.documentElement.style.setProperty('--dim', String(settings.dim / 100));
   document.documentElement.dataset.fontPair = settings.fontPair;
 });
-for (const dialog of [settingsDialog]) dialog.addEventListener('click', e => {
+for (const dialog of [settingsDialog, saintDialog]) dialog.addEventListener('click', e => {
   if (e.target !== dialog) return;
   const rect = dialog.getBoundingClientRect();
   if (e.clientX < rect.left || e.clientX > rect.right || e.clientY < rect.top || e.clientY > rect.bottom) dialog.close();

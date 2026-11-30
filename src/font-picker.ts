@@ -1,4 +1,4 @@
-import { defaults, fontPairs, type FontPair } from './shared';
+import { defaults, fontPairs, serifClockPairs, type FontPair } from './shared';
 
 export function createFontPicker(root: HTMLElement) {
   const trigger = root.querySelector<HTMLButtonElement>('[role=combobox]')!;
@@ -11,21 +11,21 @@ export function createFontPicker(root: HTMLElement) {
   let search = '';
   let searchTime = 0;
 
-  function preview(label: string) {
+  function preview(label: string, key: FontPair) {
     const [sans, serif] = label.split(' + ');
     const container = document.createElement('span');
     container.className = 'pair-preview';
     const sansName = document.createElement('span');
     sansName.className = 'pair-sans';
     sansName.textContent = sans;
-    sansName.style.fontFamily = `"${sans}", sans-serif`;
+    sansName.style.fontFamily = `"${sans}", ${serifClockPairs.includes(key) ? 'serif' : 'sans-serif'}`;
     const plus = document.createElement('span');
     plus.className = 'pair-plus';
     plus.textContent = '+';
     const serifName = document.createElement('span');
     serifName.className = 'pair-serif';
     serifName.textContent = serif;
-    serifName.style.fontFamily = `"${serif}", serif`;
+    serifName.style.fontFamily = `"${serif}", ${serifClockPairs.includes(key) ? 'sans-serif' : 'serif'}`;
     container.append(sansName, document.createTextNode(' '), plus, document.createTextNode(' '), serifName);
     return container;
   }
@@ -36,7 +36,7 @@ export function createFontPicker(root: HTMLElement) {
     option.role = 'option';
     option.dataset.value = key;
     option.setAttribute('aria-label', label);
-    option.append(preview(label));
+    option.append(preview(label, key));
     const check = document.createElement('span');
     check.className = 'font-picker-check';
     check.textContent = '✓';
@@ -52,7 +52,7 @@ export function createFontPicker(root: HTMLElement) {
   function setValue(key: FontPair) {
     selected = Object.hasOwn(fontPairs, key) ? key : defaults.fontPair;
     field.value = selected;
-    valueLabel.replaceChildren(...preview(fontPairs[selected]).childNodes);
+    valueLabel.replaceChildren(...preview(fontPairs[selected], selected).childNodes);
     options.forEach((option, index) => option.setAttribute('aria-selected', String(entries[index][0] === selected)));
   }
   function highlight(index: number, scroll = true) {

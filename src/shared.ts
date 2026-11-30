@@ -23,12 +23,20 @@ export const fontPairs = {
   'manrope-dm-serif': 'Manrope + DM Serif Display',
   'dm-sans-libre': 'DM Sans + Libre Baskerville',
   'source-sans-crimson': 'Source Sans 3 + Crimson Pro',
+  'playfair-lato': 'Playfair Display + Lato',
+  'cormorant-inter': 'Cormorant Garamond + Inter',
+  'bodoni-dm-sans': 'Bodoni Moda + DM Sans',
+  'fraunces-manrope': 'Fraunces + Manrope',
+  'eb-garamond-source-sans': 'EB Garamond + Source Sans 3',
 } as const;
 export type FontPair = keyof typeof fontPairs;
+export const serifClockPairs: readonly FontPair[] = ['playfair-lato', 'cormorant-inter', 'bodoni-dm-sans', 'fraunces-manrope', 'eb-garamond-source-sans'];
 export type Theme = keyof typeof themes;
 export type Quote = { text: string; attribution: string; url: string };
 export type Celebration = { name: string; color: string; rank: string; grade: number; season: string };
-export type Day = { date: string; events: Celebration[]; saints: string[]; saintsSource: 'live' | 'bundled'; quote: Quote; calendarAvailable: boolean };
+export type Gospel = { reference: string | null; url: string };
+export type SaintDetails = { name: string; feastDay: string; era: string | null; patronage: string[]; legacy: string | null; summary: string | null; wikipedia: string | null; image: string | null; imageCredit: { author: string; license: string; url: string } | null };
+export type Day = { date: string; events: Celebration[]; saints: string[]; saintsSource: 'live' | 'bundled'; gospel?: Gospel; quote: Quote; calendarAvailable: boolean };
 export type Photo = { id: string; url: string; author: string; profile: string; link: string; description: string };
 export type Weather = { temperature: number; code: number; isDay: boolean; place: string; units: string };
 export type Settings = { theme: Theme; fontPair: FontPair; zip: string; units: 'fahrenheit' | 'celsius'; hour24: boolean; dim: number; keepPhoto: boolean; showCalendar: boolean; showQuote: boolean };
@@ -69,6 +77,14 @@ export function parseSaintNames(data: unknown, date: string): string[] {
 }
 export function saintLabel(name: string): string {
   return /^(?:saint\b|saints\b|st[.\s]|sts[.\s]|blessed\b|bl[.\s]|the\b|all\b|our\b)/i.test(name) ? name : `Saint ${name}`;
+}
+export function saintInvocation(name: string): string {
+  const label = saintLabel(name);
+  if (/^(?:the\b|our\b|all souls\b)/i.test(name)) return label;
+  return `${label}, ${/^(?:saints\b|sts[.\s]|all saints\b)/i.test(label) ? 'orate' : 'ora'} pro nobis`;
+}
+export function gospelForDate(date: string, reference: string | null = null): Gospel {
+  return { reference, url: `https://bible.usccb.org/bible/readings/${date.slice(5, 7)}${date.slice(8, 10)}${date.slice(2, 4)}.cfm` };
 }
 // Douay-Rheims, a public-domain Catholic translation. Psalms use its numbering.
 const scripture = [

@@ -26,8 +26,8 @@
         <h1 class="clock" id="clock" aria-label="Current time"></h1>
         <div class="celebration" id="celebration" hidden>
           <span class="celebration-title" id="celebration-name"></span>
-          <span class="saint-calendar">Saint of the day · Traditional calendar</span>
-          <span class="celebration-subtitle" id="celebration-subtitle"></span>
+          <a class="daily-gospel" id="daily-gospel" target="_blank" rel="noopener noreferrer">Today’s Gospel</a>
+          <button class="saint-invocation" id="saint-invocation" type="button" aria-haspopup="dialog" aria-controls="saint-dialog"></button>
         </div>
         <p class="day-unavailable" id="day-unavailable" hidden>Today’s calendar is taking a moment.</p>
       </section>
@@ -66,7 +66,7 @@
             </button>
             <ul class="font-picker-options" id="font-pair-options" role="listbox" aria-labelledby="font-pair-label" hidden></ul>
           </div>
-          <p class="field-note">Preview a pairing, then save your favorite.</p>
+          <p class="field-note">First font for the clock, second for the quote. Preview, then save your favorite.</p>
         </section>
         <section class="settings-section">
           <h3>Your corner of the world</h3>
@@ -76,7 +76,7 @@
         </section>
         <section class="settings-section">
           <h3>A moment for the soul</h3>
-          <label class="toggle-row" for="show-calendar"><span>Today in the Church<small>Traditional daily saint · Modern US celebration</small></span><input id="show-calendar" name="showCalendar" type="checkbox" checked /><span class="switch" aria-hidden="true"></span></label>
+          <label class="toggle-row" for="show-calendar"><span>Today in the Church<small>Celebration, Gospel & daily saint</small></span><input id="show-calendar" name="showCalendar" type="checkbox" checked /><span class="switch" aria-hidden="true"></span></label>
           <label class="toggle-row" for="show-quote"><span>A daily quote<small>A saint’s quote when available; Scripture otherwise.</small></span><input id="show-quote" name="showQuote" type="checkbox" checked /><span class="switch" aria-hidden="true"></span></label>
         </section>
         <p class="settings-error" id="settings-error" role="alert" hidden></p>
@@ -84,6 +84,23 @@
         <p class="privacy-note">Made for a quieter beginning. Settings stay in this browser.</p>
         <details class="credits"><summary>Sources & credits</summary><p>Weather by <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo</a>. Modern US celebrations by <a href="https://litcal.johnromanodorazio.com/" target="_blank" rel="noopener noreferrer">LitCal</a>. Daily saints by <a href="https://github.com/ACoci86/daily-saints" target="_blank" rel="noopener noreferrer">Daily Saints</a>, a community source following the traditional pre-1970 calendar; names for all 366 days are bundled as a fallback. Quotes from the <a href="https://github.com/cpbjr/catholic-readings-api" target="_blank" rel="noopener noreferrer">Catholic Readings API</a>, with public-domain Douay-Rheims Scripture when no quote is available. Photography from Unsplash. Google Fonts are self-hosted; licenses are included with the font files.</p></details>
       </form>
+    </dialog>
+    <dialog class="saint-dialog" id="saint-dialog" aria-labelledby="saint-modal-name">
+      <header class="saint-dialog-top"><span>Daily Saints</span><span id="saint-feast-day"></span><button class="close-button" id="close-saint" type="button" aria-label="Close saint details">×</button></header>
+      <div class="saint-article" id="saint-article">
+        <aside class="saint-sidebar" id="saint-sidebar" hidden>
+          <figure id="saint-portrait" hidden><img id="saint-image" alt="" referrerpolicy="no-referrer" /><figcaption><a id="saint-image-credit" target="_blank" rel="noopener noreferrer"></a></figcaption></figure>
+          <section id="saint-patronage-section" hidden><h3>Patron of</h3><p id="saint-patronage"></p></section>
+        </aside>
+        <article>
+          <h2 id="saint-modal-name"></h2>
+          <p class="saint-era" id="saint-era" hidden></p>
+          <p class="saint-legacy" id="saint-legacy" hidden></p>
+          <p class="saint-summary" id="saint-summary" role="status"></p>
+          <a class="saint-wikipedia" id="saint-wikipedia" target="_blank" rel="noopener noreferrer" hidden>Wikipedia</a>
+          <p class="saint-source">Traditional pre-1970 calendar · <a href="https://github.com/ACoci86/daily-saints" target="_blank" rel="noopener noreferrer">Daily Saints</a></p>
+        </article>
+      </div>
     </dialog>
     <script type="module" src="/src/main.ts"></script>
   </body>

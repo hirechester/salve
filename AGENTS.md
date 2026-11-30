@@ -3,7 +3,8 @@
 - After code changes, build for deployment, commit and push to this GitHub repository, and deploy the `salve` Cloudflare Worker. The user has authorized this normal workflow; do not stop at local edits.
 - Do not run browser tests or use GitHub Actions. The user handles testing locally; only build as needed for deployment and confirm deployment status.
 - Hosting is Cloudflare Workers at `https://salve.me-9a6.workers.dev/`. Use `cf` and `cloudflare.config.ts`; do not introduce Wrangler configuration.
-- Keep the main page minimal: landscape, clock, date, weather, traditional daily saint, modern US celebration, and one attributed daily quote. Saint/celebration and quote text are not clickable; do not restore the liturgical dot or a detail popup. Put customization in settings.
+- Keep the main page minimal: landscape, clock, date, weather, modern US celebration, a Gospel link opening in a new tab, a traditional saint invocation, and one attributed daily quote. The saint invocation opens a biography modal; keep quote/attribution and celebration plain text, and do not restore the liturgical dot. Put customization in settings.
+- Saint portraits must include their source, author and license. Omit images if attribution cannot be resolved. Keep traditional saint data distinct from the modern US celebration and Gospel.
 - Keep wallpaper categories alphabetically sorted by displayed name. Font pairings use self-hosted Google Fonts and persist before first paint.
 - Daily Saints follows the traditional pre-1970 calendar. Label it clearly, keep modern US celebrations distinct, and retain the complete 366-day name fallback and its license. Do not imply it is an official Church API.
 - Personal settings stay local. Never commit API keys. `UNSPLASH_ACCESS_KEY` belongs in a Worker secret or ignored `.dev.vars` file.
