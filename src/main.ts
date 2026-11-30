@@ -1,5 +1,5 @@
 import './style.css';
-import { colors, defaults, fallbackQuote, localDate, normalizeSettings, type Day, type Photo, type Settings, type Weather } from './shared';
+import { defaults, fallbackQuote, fontPairs, localDate, normalizeSettings, saintLabel, saintsForDate, themeLabels, type Day, type Photo, type Settings, type Weather } from './shared';
 
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
 const input = (id: string) => $<HTMLInputElement>(id);
@@ -18,7 +18,8 @@ let weatherGeneration = 0;
 let dayGeneration = 0;
 let currentPhoto = storage.get<{ photo: Photo; date: string; theme: string }>('photo');
 const settingsDialog = $<HTMLDialogElement>('settings-dialog');
-const dayDialog = $<HTMLDialogElement>('day-dialog');
+for (const [value, label] of Object.entries(themeLabels).sort((a, b) => a[1].localeCompare(b[1]))) select('theme').add(new Option(label, value));
+for (const [value, label] of Object.entries(fontPairs)) select('font-pair').add(new Option(label, value));
 const svg = (content: string) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${content}</svg>`;
 const icons = {
   next: svg('<path d="m17 3 4 4-4 4M3 17h3c5 0 7-10 12-10h3M17 21l4-4-4-4M3 7h3c2 0 3 1 4 3M14 14c1 2 2 3 4 3h3"/>'),
@@ -64,30 +65,15 @@ function clock() {
 }
 function renderDay() {
   const primary = day?.events?.[0];
-  $('celebration').hidden = !settings.showCalendar || !primary;
+  const saint = (day?.saints || saintsForDate(today))[0];
+  $('celebration').hidden = !settings.showCalendar || !saint;
   $('day-unavailable').hidden = !settings.showCalendar || day?.calendarAvailable !== false;
   $('daily-quote').hidden = !settings.showQuote;
   const quote = day?.quote || fallbackQuote(today);
   $('quote-text').textContent = `“${quote.text}”`;
   $('quote-source').textContent = quote.attribution;
-  $<HTMLAnchorElement>('quote-source').href = quote.url;
-  if (!primary) return;
-  $('celebration-name').textContent = primary.name;
-  $('celebration-subtitle').textContent = [primary.rank, primary.season].filter(Boolean).join(' · ');
-  $('liturgical-dot').style.backgroundColor = colors[primary.color] || colors.green;
-  $('day-heading').textContent = primary.name;
-  $('day-season').textContent = `${primary.rank} · ${primary.season}`;
-  $('day-events').replaceChildren(...(day?.events || []).map(e => {
-    const li = document.createElement('li');
-    const dot = document.createElement('span');
-    dot.className = 'liturgical-dot';
-    dot.style.backgroundColor = colors[e.color] || colors.green;
-    li.append(dot, document.createTextNode(e.name));
-    const rank = document.createElement('small');
-    rank.textContent = e.rank;
-    li.append(rank);
-    return li;
-  }));
+  $('celebration-name').textContent = saint ? saintLabel(saint) : '';
+  $('celebration-subtitle').textContent = primary ? [primary.name, primary.season].filter(Boolean).join(' · ') : '';
 }
 async function loadDay() {
   const generation = ++dayGeneration;
@@ -96,14 +82,14 @@ async function loadDay() {
   if (cached?.date === date) { day = cached; renderDay(); }
   if (!settings.showCalendar && !settings.showQuote) return;
   try {
-    const data = await api<Day>(`/api/day?date=${date}`);
+    const data = await api<Day>(`/api/day?date=${date}&v=3`);
     if (generation !== dayGeneration || date !== today) return;
     day = data;
     storage.set('day', day);
     renderDay();
   } catch {
     if (generation !== dayGeneration) return;
-    if (!day) day = { date, events: [], quote: fallbackQuote(date), calendarAvailable: false };
+    if (!day) day = { date, events: [], saints: saintsForDate(date), saintsSource: 'bundled', quote: fallbackQuote(date), calendarAvailable: false };
     renderDay();
   }
 }
@@ -201,10 +187,12 @@ async function loadPhoto(manual = false) {
 }
 function applySettings() {
   document.documentElement.style.setProperty('--dim', String(settings.dim / 100));
+  document.documentElement.dataset.fontPair = settings.fontPair;
   clock(); renderPin(); renderDay();
 }
 function openSettings() {
   select('theme').value = settings.theme;
+  select('font-pair').value = settings.fontPair;
   input('zip').value = settings.zip;
   select('units').value = settings.units;
   input('hour24').checked = settings.hour24;
@@ -219,14 +207,16 @@ function openSettings() {
 $('open-settings').addEventListener('click', openSettings);
 $('weather').addEventListener('click', () => { openSettings(); input('zip').focus(); });
 $('close-settings').addEventListener('click', () => settingsDialog.close());
-settingsDialog.addEventListener('close', () => document.documentElement.style.setProperty('--dim', String(settings.dim / 100)));
-for (const dialog of [settingsDialog, dayDialog]) dialog.addEventListener('click', e => {
+settingsDialog.addEventListener('close', () => {
+  document.documentElement.style.setProperty('--dim', String(settings.dim / 100));
+  document.documentElement.dataset.fontPair = settings.fontPair;
+});
+for (const dialog of [settingsDialog]) dialog.addEventListener('click', e => {
   if (e.target !== dialog) return;
   const rect = dialog.getBoundingClientRect();
   if (e.clientX < rect.left || e.clientX > rect.right || e.clientY < rect.top || e.clientY > rect.bottom) dialog.close();
 });
-$('celebration').addEventListener('click', () => dayDialog.showModal());
-$('close-day').addEventListener('click', () => dayDialog.close());
+select('font-pair').addEventListener('change', () => { document.documentElement.dataset.fontPair = select('font-pair').value; });
 input('dim').addEventListener('input', () => {
   $('dim-output').textContent = `${input('dim').value}%`;
   document.documentElement.style.setProperty('--dim', String(Number(input('dim').value) / 100));
@@ -234,7 +224,7 @@ input('dim').addEventListener('input', () => {
 $('settings-form').addEventListener('submit', async e => {
   e.preventDefault();
   const save = settingsDialog.querySelector<HTMLButtonElement>('[type=submit]')!;
-  const next = normalizeSettings({ theme: select('theme').value as Settings['theme'], zip: input('zip').value.trim(), units: select('units').value as Settings['units'], hour24: input('hour24').checked, dim: Number(input('dim').value), keepPhoto: input('keep-photo').checked, showCalendar: input('show-calendar').checked, showQuote: input('show-quote').checked });
+  const next = normalizeSettings({ theme: select('theme').value as Settings['theme'], fontPair: select('font-pair').value as Settings['fontPair'], zip: input('zip').value.trim(), units: select('units').value as Settings['units'], hour24: input('hour24').checked, dim: Number(input('dim').value), keepPhoto: input('keep-photo').checked, showCalendar: input('show-calendar').checked, showQuote: input('show-quote').checked });
   save.disabled = true;
   $('settings-error').hidden = true;
   try {

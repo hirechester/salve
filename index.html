@@ -24,15 +24,16 @@
       <section class="centerpiece" aria-label="Today">
         <p class="date" id="date"></p>
         <h1 class="clock" id="clock" aria-label="Current time"></h1>
-        <button class="celebration" id="celebration" hidden aria-haspopup="dialog" aria-controls="day-dialog">
-          <span class="celebration-title"><span class="liturgical-dot" id="liturgical-dot"></span><span id="celebration-name"></span></span>
+        <div class="celebration" id="celebration" hidden>
+          <span class="celebration-title" id="celebration-name"></span>
+          <span class="saint-calendar">Saint of the day · Traditional calendar</span>
           <span class="celebration-subtitle" id="celebration-subtitle"></span>
-        </button>
+        </div>
         <p class="day-unavailable" id="day-unavailable" hidden>Today’s calendar is taking a moment.</p>
       </section>
       <figure class="daily-quote" id="daily-quote">
         <blockquote id="quote-text">“Be still and see that I am God.”</blockquote>
-        <figcaption><a id="quote-source" href="https://www.biblegateway.com/passage/?search=Psalm+45%3A11&version=DRA" target="_blank" rel="noopener noreferrer">Psalm 45:11 · Douay-Rheims</a></figcaption>
+        <figcaption id="quote-source">Psalm 45:11 · Douay-Rheims</figcaption>
       </figure>
     </main>
     <footer class="bottom-bar">
@@ -52,10 +53,13 @@
           <h3>The view</h3>
           <p class="section-description">A new perspective, once a day.</p>
           <label for="theme">Wallpaper theme</label>
-          <select id="theme" name="theme"><option value="nature">Mixed nature</option><option value="mountains">Mountains</option><option value="forests">Forests</option><option value="ocean">Ocean</option><option value="churches">Churches & sacred architecture</option></select>
+          <select id="theme" name="theme"></select>
           <p class="field-note" id="wallpaper-status">Checking daily wallpapers…</p>
           <label class="toggle-row" for="keep-photo"><span>Keep the current photo<small>Pause the daily change.</small></span><input type="checkbox" id="keep-photo" name="keepPhoto" /><span class="switch" aria-hidden="true"></span></label>
           <label for="dim">Background dimming <output id="dim-output" for="dim">25%</output></label><input id="dim" name="dim" type="range" min="10" max="65" step="5" value="25" />
+          <label for="font-pair">Font pairing</label>
+          <select id="font-pair" name="fontPair"></select>
+          <p class="field-note">Preview a pairing, then save your favorite.</p>
         </section>
         <section class="settings-section">
           <h3>Your corner of the world</h3>
@@ -65,19 +69,14 @@
         </section>
         <section class="settings-section">
           <h3>A moment for the soul</h3>
-          <label class="toggle-row" for="show-calendar"><span>Today in the Church<small>US Roman Catholic calendar</small></span><input id="show-calendar" name="showCalendar" type="checkbox" checked /><span class="switch" aria-hidden="true"></span></label>
-          <label class="toggle-row" for="show-quote"><span>A daily quote<small>Scripture and words from the saints</small></span><input id="show-quote" name="showQuote" type="checkbox" checked /><span class="switch" aria-hidden="true"></span></label>
+          <label class="toggle-row" for="show-calendar"><span>Today in the Church<small>Traditional daily saint · Modern US celebration</small></span><input id="show-calendar" name="showCalendar" type="checkbox" checked /><span class="switch" aria-hidden="true"></span></label>
+          <label class="toggle-row" for="show-quote"><span>A daily quote<small>A saint’s quote when available; Scripture otherwise.</small></span><input id="show-quote" name="showQuote" type="checkbox" checked /><span class="switch" aria-hidden="true"></span></label>
         </section>
         <p class="settings-error" id="settings-error" role="alert" hidden></p>
         <button class="save-button" type="submit">Make it mine</button>
         <p class="privacy-note">Made for a quieter beginning. Settings stay in this browser.</p>
-        <details class="credits"><summary>Sources & credits</summary><p>Weather by <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo</a>. Celebrations by <a href="https://litcal.johnromanodorazio.com/" target="_blank" rel="noopener noreferrer">LitCal</a>. Daily quotes from the <a href="https://github.com/cpbjr/catholic-readings-api" target="_blank" rel="noopener noreferrer">Catholic Readings API</a>, with a selection of Douay-Rheims Scripture as a fallback. Photography from Unsplash.</p></details>
+        <details class="credits"><summary>Sources & credits</summary><p>Weather by <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo</a>. Modern US celebrations by <a href="https://litcal.johnromanodorazio.com/" target="_blank" rel="noopener noreferrer">LitCal</a>. Daily saints by <a href="https://github.com/ACoci86/daily-saints" target="_blank" rel="noopener noreferrer">Daily Saints</a>, a community source following the traditional pre-1970 calendar; names for all 366 days are bundled as a fallback. Quotes from the <a href="https://github.com/cpbjr/catholic-readings-api" target="_blank" rel="noopener noreferrer">Catholic Readings API</a>, with public-domain Douay-Rheims Scripture when no quote is available. Photography from Unsplash. Google Fonts are self-hosted; licenses are included with the font files.</p></details>
       </form>
-    </dialog>
-    <dialog id="day-dialog" class="day-dialog">
-      <div class="dialog-heading"><p class="eyebrow">TODAY IN THE CHURCH</p><button type="button" class="close-button" id="close-day" aria-label="Close today’s celebrations">×</button></div>
-      <h2 id="day-heading">Today’s celebrations</h2><p class="section-description" id="day-season"></p><ul id="day-events"></ul>
-      <p class="field-note">US Roman Catholic calendar · <a href="https://litcal.johnromanodorazio.com/" target="_blank" rel="noopener noreferrer">LitCal</a></p>
     </dialog>
     <script type="module" src="/src/main.ts"></script>
   </body>

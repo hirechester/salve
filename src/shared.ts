@@ -1,19 +1,38 @@
+import bundledSaintNames from './data/saints.json';
+
 export const themes = {
+  christmas: 'christmas festive landscape',
+  churches: 'catholic church cathedral architecture',
+  fall: 'autumn fall foliage landscape',
+  forests: 'forest woodland landscape',
   nature: 'peaceful landscape nature',
   mountains: 'mountain landscape',
-  forests: 'forest woodland landscape',
   ocean: 'ocean coast landscape',
-  churches: 'catholic church cathedral architecture',
+  spring: 'spring flowers landscape',
+  summer: 'summer landscape',
+  textures: 'natural texture pattern',
+  winter: 'winter snow landscape',
 } as const;
+export const themeLabels: Record<keyof typeof themes, string> = {
+  christmas: 'Christmas', churches: 'Churches & sacred architecture', fall: 'Fall', forests: 'Forests',
+  nature: 'Mixed nature', mountains: 'Mountains', ocean: 'Ocean', spring: 'Spring', summer: 'Summer', textures: 'Textures', winter: 'Winter',
+};
+export const fontPairs = {
+  'inter-newsreader': 'Inter + Newsreader',
+  'lato-lora': 'Lato + Lora',
+  'manrope-dm-serif': 'Manrope + DM Serif Display',
+  'dm-sans-libre': 'DM Sans + Libre Baskerville',
+  'source-sans-crimson': 'Source Sans 3 + Crimson Pro',
+} as const;
+export type FontPair = keyof typeof fontPairs;
 export type Theme = keyof typeof themes;
 export type Quote = { text: string; attribution: string; url: string };
 export type Celebration = { name: string; color: string; rank: string; grade: number; season: string };
-export type Day = { date: string; events: Celebration[]; quote: Quote; calendarAvailable: boolean };
+export type Day = { date: string; events: Celebration[]; saints: string[]; saintsSource: 'live' | 'bundled'; quote: Quote; calendarAvailable: boolean };
 export type Photo = { id: string; url: string; author: string; profile: string; link: string; description: string };
 export type Weather = { temperature: number; code: number; isDay: boolean; place: string; units: string };
-export type Settings = { theme: Theme; zip: string; units: 'fahrenheit' | 'celsius'; hour24: boolean; dim: number; keepPhoto: boolean; showCalendar: boolean; showQuote: boolean };
-export const defaults: Settings = { theme: 'nature', zip: '', units: 'fahrenheit', hour24: false, dim: 25, keepPhoto: false, showCalendar: true, showQuote: true };
-export const colors: Record<string, string> = { red: '#cb8171', white: '#eee9d6', green: '#9db684', purple: '#b49bc9', rose: '#d8a0b1', black: '#6b726b' };
+export type Settings = { theme: Theme; fontPair: FontPair; zip: string; units: 'fahrenheit' | 'celsius'; hour24: boolean; dim: number; keepPhoto: boolean; showCalendar: boolean; showQuote: boolean };
+export const defaults: Settings = { theme: 'nature', fontPair: 'inter-newsreader', zip: '', units: 'fahrenheit', hour24: false, dim: 25, keepPhoto: false, showCalendar: true, showQuote: true };
 
 export function localDate(date = new Date()): string {
   return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
@@ -26,6 +45,7 @@ export function validDate(value: string): boolean {
 export function normalizeSettings(input: Partial<Settings>): Settings {
   return {
     theme: input.theme && Object.hasOwn(themes, input.theme) ? input.theme : defaults.theme,
+    fontPair: input.fontPair && Object.hasOwn(fontPairs, input.fontPair) ? input.fontPair : defaults.fontPair,
     zip: typeof input.zip === 'string' && /^\d{5}$/.test(input.zip) ? input.zip : '',
     units: input.units === 'celsius' ? 'celsius' : 'fahrenheit',
     hour24: input.hour24 === true,
@@ -34,6 +54,21 @@ export function normalizeSettings(input: Partial<Settings>): Settings {
     showCalendar: input.showCalendar !== false,
     showQuote: input.showQuote !== false,
   };
+}
+export function saintsForDate(date: string): string[] {
+  const names: Record<string, string[]> = bundledSaintNames;
+  return names[date.slice(5)] || [];
+}
+export function parseSaintNames(data: unknown, date: string): string[] {
+  if (!data || typeof data !== 'object' || !('date' in data) || data.date !== date.slice(5) || !('saints' in data) || !Array.isArray(data.saints)) return [];
+  return data.saints.flatMap((saint: unknown) => {
+    if (!saint || typeof saint !== 'object' || !('name' in saint) || typeof saint.name !== 'string') return [];
+    const name = saint.name.trim();
+    return name && name.length <= 200 ? [name] : [];
+  });
+}
+export function saintLabel(name: string): string {
+  return /^(?:saint\b|saints\b|st[.\s]|sts[.\s]|blessed\b|bl[.\s]|the\b|all\b|our\b)/i.test(name) ? name : `Saint ${name}`;
 }
 // Douay-Rheims, a public-domain Catholic translation. Psalms use its numbering.
 const scripture = [

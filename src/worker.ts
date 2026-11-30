@@ -1,4 +1,4 @@
-import { celebrationsForDate, fallbackQuote, themes, validDate, type Day, type Photo, type Weather } from './shared';
+import { celebrationsForDate, fallbackQuote, parseSaintNames, saintsForDate, themes, validDate, type Day, type Photo, type Weather } from './shared';
 
 class ApiError extends Error {
   constructor(message: string, public status = 502) { super(message); }
@@ -23,9 +23,15 @@ async function cached<T>(url: string, ttl: number, ctx: ExecutionContext, load: 
 async function dayData(date: string, origin: string, ctx: ExecutionContext): Promise<Day> {
   const year = date.slice(0, 4);
   const quoteUrl = `https://cpbjr.github.io/catholic-readings-api/liturgical-calendar/${year}/${date.slice(5)}.json`;
-  const [calendar, devotional] = await Promise.allSettled([
+  const [calendar, devotional, dailySaints] = await Promise.allSettled([
     cached(`${origin}/_cache/calendar/US/${year}`, 86400, ctx, () => upstream<{ litcal: Parameters<typeof celebrationsForDate>[0] }>(`https://litcal.johnromanodorazio.com/api/v5/calendar/nation/US/${year}?year_type=CIVIL`, { headers: { Accept: 'application/json', 'Accept-Language': 'en-US' } })),
     cached(`${origin}/_cache/quote/${date}`, 86400, ctx, () => upstream<{ date: string; celebration?: { name?: string; quote?: string } }>(quoteUrl)),
+    cached(`${origin}/_cache/saints/${date.slice(5)}`, 86400, ctx, async () => {
+      const data = await upstream<unknown>(`https://acoci86.github.io/daily-saints/api/v1/saints/${date.slice(5)}.json`);
+      const names = parseSaintNames(data, date);
+      if (!names.length) throw new ApiError('Daily saints are temporarily unavailable.');
+      return names;
+    }),
   ]);
   const events = calendar.status === 'fulfilled' && Array.isArray(calendar.value.litcal) ? celebrationsForDate(calendar.value.litcal, date) : [];
   let quote = fallbackQuote(date);
@@ -35,7 +41,8 @@ async function dayData(date: string, origin: string, ctx: ExecutionContext): Pro
       quote = { text: c.quote.trim().replace(/^[“"]|[”"]$/g, ''), attribution: c.name, url: quoteUrl };
     }
   }
-  return { date, events, quote, calendarAvailable: events.length > 0 };
+  const saints = dailySaints.status === 'fulfilled' ? dailySaints.value : saintsForDate(date);
+  return { date, events, saints, saintsSource: dailySaints.status === 'fulfilled' ? 'live' : 'bundled', quote, calendarAvailable: events.length > 0 };
 }
 async function weatherData(zip: string, units: string, origin: string, ctx: ExecutionContext): Promise<Weather> {
   const place = await cached(`${origin}/_cache/zip/${zip}`, 604800, ctx, async () => {

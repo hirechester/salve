@@ -12,6 +12,8 @@
       }
     }
     const settings = JSON.parse(localStorage.getItem('salve:settings') || 'null');
+    const fontPairs = ['inter-newsreader', 'lato-lora', 'manrope-dm-serif', 'dm-sans-libre', 'source-sans-crimson'];
+    if (fontPairs.includes(settings?.fontPair)) document.documentElement.dataset.fontPair = settings.fontPair;
     if (typeof settings?.dim === 'number' && Number.isFinite(settings.dim)) {
       document.documentElement.style.setProperty('--dim', String(Math.min(65, Math.max(10, settings.dim)) / 100));
     }

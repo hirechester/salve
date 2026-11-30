@@ -4,7 +4,7 @@ test('refresh selects the saved wallpaper before the app or image finishes loadi
   const imageUrl = 'https://images.unsplash.com/saved-wallpaper';
   await page.addInitScript(url => {
     localStorage.setItem('salve:photo', JSON.stringify({ photo: { url }, date: '2026-11-30', theme: 'forests' }));
-    localStorage.setItem('salve:settings', JSON.stringify({ dim: 45 }));
+    localStorage.setItem('salve:settings', JSON.stringify({ dim: 45, fontPair: 'lato-lora' }));
   }, imageUrl);
   // Simulate a slow application bundle and a slow wallpaper independently.
   await page.route('**/assets/*.js', r => r.fulfill({ contentType: 'application/javascript', body: '' }));
@@ -18,9 +18,62 @@ test('refresh selects the saved wallpaper before the app or image finishes loadi
     await expect(page.locator('#landscape')).toHaveCSS('background-image', `url("${imageUrl}")`);
     await expect(page.locator('#landscape')).toHaveCSS('transition-duration', '0s');
     expect(await page.evaluate(() => document.documentElement.style.getPropertyValue('--dim'))).toBe('0.45');
+    expect(await page.evaluate(() => document.documentElement.dataset.fontPair)).toBe('lato-lora');
     expect(requests.some(url => new URL(url).pathname === '/wallpaper.jpg')).toBe(false);
     expect(await page.locator('link[rel=preload][as=image]').getAttribute('href')).toBe(imageUrl);
   } finally { releaseImage(); }
+});
+
+test('daily saint is the non-clickable heading, with modern celebration and plain quote beneath', async ({ page }) => {
+  await page.route('**/api/day?*', r => r.fulfill({ json: {
+    date: new URL(r.request().url()).searchParams.get('date'),
+    saints: ['Eligius'], saintsSource: 'live', calendarAvailable: true,
+    events: [{ name: 'Tuesday of the 1st Week of Advent', rank: 'Weekday', grade: 0, season: 'Advent', color: 'purple' }],
+    quote: { text: 'Let all your things be done in charity.', attribution: '1 Corinthians 16:14 · Douay-Rheims', url: 'https://example.com/source' },
+  } }));
+  await page.goto('/');
+  await expect(page.locator('#celebration-name')).toHaveText('Saint Eligius');
+  await expect(page.locator('.saint-calendar')).toHaveText('Saint of the day · Traditional calendar');
+  await expect(page.locator('#celebration-subtitle')).toContainText('Tuesday of the 1st Week of Advent');
+  await expect(page.locator('#quote-source')).toHaveText('1 Corinthians 16:14 · Douay-Rheims');
+  await expect(page.locator('#celebration a, #celebration button, #daily-quote a, #daily-quote button, .liturgical-dot, #day-dialog')).toHaveCount(0);
+  await page.locator('#celebration-name').click({ force: true });
+  await page.locator('#quote-text').click({ force: true });
+  await expect(page.locator('dialog[open]')).toHaveCount(0);
+});
+
+test('themes are alphabetized and all five font pairings preview, cancel and persist', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Open settings' }).click();
+  const labels = await page.locator('#theme option').allTextContents();
+  expect(labels).toEqual([...labels].sort((a, b) => a.localeCompare(b)));
+  for (const label of ['Textures', 'Christmas', 'Fall', 'Winter', 'Spring', 'Summer']) expect(labels).toContain(label);
+  await expect(page.locator('#font-pair option')).toHaveCount(5);
+  const pairs = [
+    ['inter-newsreader', 'Inter', 'Newsreader'],
+    ['lato-lora', 'Lato', 'Lora'],
+    ['manrope-dm-serif', 'Manrope', 'DM Serif Display'],
+    ['dm-sans-libre', 'DM Sans', 'Libre Baskerville'],
+    ['source-sans-crimson', 'Source Sans 3', 'Crimson Pro'],
+  ];
+  for (const [key, sans, serif] of pairs) {
+    await page.getByLabel('Font pairing').selectOption(key);
+    await expect(page.locator('html')).toHaveAttribute('data-font-pair', key);
+    await expect(page.locator('body')).toHaveCSS('font-family', new RegExp(sans));
+    await expect(page.locator('#quote-text')).toHaveCSS('font-family', new RegExp(serif));
+    const loaded = await page.evaluate(async ([sans, serif]) => {
+      const faces = await Promise.all([document.fonts.load(`24px "${sans}"`), document.fonts.load(`24px "${serif}"`)]);
+      return faces.every(f => f.length > 0 && f.every(face => face.status === 'loaded'));
+    }, [sans, serif]);
+    expect(loaded).toBe(true);
+  }
+  await page.keyboard.press('Escape');
+  await expect(page.locator('html')).toHaveAttribute('data-font-pair', 'inter-newsreader');
+  await page.getByRole('button', { name: 'Open settings' }).click();
+  await page.getByLabel('Font pairing').selectOption('source-sans-crimson');
+  await page.getByRole('button', { name: 'Make it mine' }).click();
+  await page.reload();
+  await expect(page.locator('html')).toHaveAttribute('data-font-pair', 'source-sans-crimson');
 });
 
 test('a saved photo that cannot load falls back to the bundled landscape', async ({ page }) => {
