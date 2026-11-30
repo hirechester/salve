@@ -75,8 +75,9 @@ function renderDay() {
   const quote = day?.quote || fallbackQuote(today);
   $('quote-text').textContent = `“${quote.text}”`;
   $('quote-source').textContent = quote.attribution;
-  $('celebration-name').textContent = primary?.name || '';
-  $('celebration-name').hidden = !primary;
+  const liturgicalDay = day?.liturgicalDay || primary?.season || '';
+  $('celebration-name').textContent = liturgicalDay;
+  $('celebration-name').hidden = !liturgicalDay;
   const gospel = day?.gospel || gospelForDate(today);
   $('daily-gospel').textContent = gospel.reference ? `Today’s Gospel · ${gospel.reference}` : 'Today’s Gospel';
   $<HTMLAnchorElement>('daily-gospel').href = gospelForDate(today, gospel.reference).url;
@@ -90,7 +91,7 @@ async function loadDay() {
   if (cached?.date === date) { day = cached; renderDay(); }
   if (!settings.showCalendar && !settings.showQuote) return;
   try {
-    const data = await api<Day>(`/api/day?date=${date}&v=4`);
+    const data = await api<Day>(`/api/day?date=${date}&v=5`);
     if (generation !== dayGeneration || date !== today) return;
     day = data;
     storage.set('day', day);

@@ -1,4 +1,4 @@
-import { celebrationsForDate, fallbackQuote, gospelForDate, parseSaintNames, saintsForDate, themes, validDate, type Day, type Photo, type SaintDetails, type Weather } from './shared';
+import { celebrationsForDate, fallbackQuote, gospelForDate, liturgicalDayForDate, parseSaintNames, saintsForDate, themes, validDate, type Day, type Photo, type SaintDetails, type Weather } from './shared';
 import { usStateAbbreviations } from './us-states';
 
 class ApiError extends Error {
@@ -45,7 +45,8 @@ async function dayData(date: string, origin: string, ctx: ExecutionContext): Pro
   }
   const saints = dailySaints.status === 'fulfilled' ? dailySaints.value : saintsForDate(date);
   const gospelReference = readings.status === 'fulfilled' && readings.value.date === date && typeof readings.value.readings?.gospel === 'string' ? readings.value.readings.gospel.trim() || null : null;
-  return { date, events, saints, saintsSource: dailySaints.status === 'fulfilled' ? 'live' : 'bundled', gospel: gospelForDate(date, gospelReference), quote, calendarAvailable: events.length > 0 };
+  const liturgicalDay = calendar.status === 'fulfilled' && Array.isArray(calendar.value.litcal) ? liturgicalDayForDate(calendar.value.litcal, date) : '';
+  return { date, events, liturgicalDay, saints, saintsSource: dailySaints.status === 'fulfilled' ? 'live' : 'bundled', gospel: gospelForDate(date, gospelReference), quote, calendarAvailable: events.length > 0 };
 }
 async function saintDetails(date: string, origin: string, ctx: ExecutionContext): Promise<SaintDetails> {
   const feastDay = new Date(`${date}T12:00:00Z`).toLocaleDateString('en-US', { month: 'long', day: 'numeric', timeZone: 'UTC' });

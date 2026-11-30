@@ -36,7 +36,7 @@ export type Quote = { text: string; attribution: string; url: string };
 export type Celebration = { name: string; color: string; rank: string; grade: number; season: string };
 export type Gospel = { reference: string | null; url: string };
 export type SaintDetails = { name: string; feastDay: string; era: string | null; patronage: string[]; legacy: string | null; summary: string | null; wikipedia: string | null; image: string | null; imageCredit: { author: string; license: string; url: string } | null };
-export type Day = { date: string; events: Celebration[]; saints: string[]; saintsSource: 'live' | 'bundled'; gospel?: Gospel; quote: Quote; calendarAvailable: boolean };
+export type Day = { date: string; events: Celebration[]; liturgicalDay?: string; saints: string[]; saintsSource: 'live' | 'bundled'; gospel?: Gospel; quote: Quote; calendarAvailable: boolean };
 export type Photo = { id: string; url: string; author: string; profile: string; link: string; description: string };
 export type Weather = { temperature: number; code: number; isDay: boolean; place: string; units: string };
 export type Settings = { theme: Theme; fontPair: FontPair; zip: string; units: 'fahrenheit' | 'celsius'; hour24: boolean; dim: number; keepPhoto: boolean; showCalendar: boolean; showQuote: boolean };
@@ -102,7 +102,64 @@ export function fallbackQuote(date: string): Quote {
   const [text, reference] = scripture[((day % scripture.length) + scripture.length) % scripture.length];
   return { text, attribution: `${reference} · Douay-Rheims`, url: `https://www.biblegateway.com/passage/?search=${encodeURIComponent(reference)}&version=DRA` };
 }
-type LitcalEvent = { name: string; year: number; month: number; day: number; grade: number; grade_lcl?: string; color?: string[]; liturgical_season?: string; liturgical_season_lcl?: string; is_vigil_mass?: boolean };
+type LitcalEvent = { event_key?: string; name: string; year: number; month: number; day: number; grade: number; grade_lcl?: string; color?: string[]; liturgical_season?: string; liturgical_season_lcl?: string; is_vigil_mass?: boolean };
+export function liturgicalDayForDate(events: LitcalEvent[], date: string): string {
+  const [year, month, day] = date.split('-').map(Number);
+  const current = events.filter(e => e.year === year && e.month === month && e.day === day && !e.is_vigil_mass);
+  const weekdayEvent = current.find(e => e.grade === 0);
+  if (weekdayEvent) return weekdayEvent.name;
+  const primary = [...current].sort((a, b) => b.grade - a.grade)[0];
+  if (!primary) return '';
+  const timestamp = Date.UTC(year, month - 1, day, 12);
+  const dayOfWeek = new Date(timestamp).getUTCDay();
+  const weekday = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'][dayOfWeek];
+  const dayMs = 86400000;
+  const anchor = (key: string) => {
+    const event = events.find(e => e.event_key === key && !e.is_vigil_mass);
+    return event ? Date.UTC(event.year, event.month - 1, event.day, 12) : null;
+  };
+  const ordinal = (n: number) => `${n}${n % 100 >= 11 && n % 100 <= 13 ? 'th' : ({ 1: 'st', 2: 'nd', 3: 'rd' } as Record<number, string>)[n % 10] || 'th'}`;
+  const weekLabel = (week: number, season: string) => dayOfWeek === 0
+    ? `${ordinal(week)} Sunday ${season === 'Ordinary Time' ? 'in' : 'of'} ${season}`
+    : `${weekday} of the ${ordinal(week)} Week of ${season}`;
+  const season = primary.liturgical_season;
+  const advent = anchor('Advent1');
+  const easter = anchor('Easter');
+  const ashWednesday = anchor('AshWednesday');
+  const baptism = anchor('BaptismLord');
+  if (season === 'ADVENT' && advent !== null) return weekLabel(Math.floor((timestamp - advent) / (7 * dayMs)) + 1, 'Advent');
+  if (easter !== null) {
+    const untilEaster = Math.round((easter - timestamp) / dayMs);
+    if (untilEaster === 3) return 'Holy Thursday';
+    if (untilEaster === 2) return 'Good Friday';
+    if (untilEaster === 1) return 'Holy Saturday';
+    if (untilEaster === 0) return 'Easter Sunday';
+    if (untilEaster === -49) return 'Pentecost Sunday';
+    if (season === 'LENT') {
+      if (untilEaster <= 7) return dayOfWeek === 0 ? 'Palm Sunday' : `${weekday} of Holy Week`;
+      const firstSunday = easter - 42 * dayMs;
+      if (timestamp < firstSunday) return timestamp === ashWednesday ? 'Ash Wednesday' : `${weekday} after Ash Wednesday`;
+      return weekLabel(Math.floor((timestamp - firstSunday) / (7 * dayMs)) + 1, 'Lent');
+    }
+    if (season === 'EASTER') {
+      const sinceEaster = Math.round((timestamp - easter) / dayMs);
+      if (sinceEaster < 7) return `${weekday} within the Octave of Easter`;
+      return weekLabel(Math.floor(sinceEaster / 7) + 1, 'Easter');
+    }
+  }
+  if (season === 'ORDINARY_TIME') {
+    if (baptism !== null && ashWednesday !== null && timestamp < ashWednesday) {
+      const firstSunday = baptism - new Date(baptism).getUTCDay() * dayMs;
+      return weekLabel(Math.floor((timestamp - firstSunday) / (7 * dayMs)) + 1, 'Ordinary Time');
+    }
+    if (advent !== null) {
+      const sunday = timestamp - dayOfWeek * dayMs;
+      return weekLabel(34 - Math.round((advent - 7 * dayMs - sunday) / (7 * dayMs)), 'Ordinary Time');
+    }
+  }
+  if (season === 'CHRISTMAS') return `${weekday} in Christmas Time`;
+  return primary.liturgical_season_lcl || titleCase((season || '').replaceAll('_', ' '));
+}
 export function celebrationsForDate(events: LitcalEvent[], date: string): Celebration[] {
   const [year, month, day] = date.split('-').map(Number);
   return events.filter(e => e.year === year && e.month === month && e.day === day && !e.is_vigil_mass)
