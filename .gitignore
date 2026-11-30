@@ -11,3 +11,4 @@ test-results/
 playwright-report/
 *.log
 public/salve-new-tab.zip
+public/downloads/salve-new-tab-v*.zip

@@ -1,0 +1,70 @@
+# Developing Salve
+
+[Back to the Salve overview](../README.md)
+
+Setup, data sources, packaging, and deployment details for running your own copy.
+
+## Connect Unsplash
+
+Register a developer application at https://unsplash.com/developers. In **Cloudflare → Workers & Pages → salve → Settings → Variables and Secrets**, add a **Secret** named `UNSPLASH_ACCESS_KEY` with the application's **Access Key**, then deploy the saved setting. Reload Salve to enable themed wallpapers. The separate Unsplash Secret Key is not needed.
+
+For local development, put `UNSPLASH_ACCESS_KEY=your-access-key` in `.dev.vars` (ignored by Git). Never put the key in frontend code or GitHub. The Worker signs API requests; the browser receives photo URLs and public credits only.
+
+API photos remain hotlinked to Unsplash's image CDN. Each selected background triggers Unsplash's download-event endpoint. Credits link to the photographer and photo with referral parameters. Results are batched and cached; opening the same day's photo does not call the photo API again. See [Unsplash guidelines](https://help.unsplash.com/en/articles/2511245-unsplash-api-guidelines).
+
+## Development and deployment
+
+Node.js 24 and Python 3 (for packaging the extension ZIP) are required.
+
+```sh
+npm ci
+npm run dev
+npm run typecheck
+npm test
+npm run build
+npm run test:browser
+```
+
+The project uses TypeScript, Vite, the Cloudflare Vite plugin, and `cf`. Static assets serve directly from Workers Static Assets; `/api/*` invokes the Worker. Worker types are generated from `cloudflare.config.ts`. Frontend and Worker TypeScript checks are separate to avoid mixing browser and Workers DOM types. The Cloudflare CLI and Vite plugin are release candidates pinned in the lockfile.
+
+Browser tests can target the deployed Worker:
+
+```sh
+SALVE_TEST_URL=https://salve.me-9a6.workers.dev npm run test:browser
+```
+
+Playwright uses system Chromium when present; otherwise install its browser with `npx playwright install chromium`. Live tests read `HTTPS_PROXY` in proxy-based cloud environments. Node network requests may also need `NODE_USE_ENV_PROXY=1`.
+
+For cloud environments where the local Cloudflare preview runner cannot connect, or Chromium does not trust an environment proxy CA, use the non-mutating built-assets preview instead. It serves the production build locally and forwards API requests to the live Worker with normal system HTTPS certificate verification:
+
+```sh
+python3 scripts/preview.py
+SALVE_TEST_URL=http://localhost:3000 npm run test:browser
+```
+
+After checks pass, commit and push changes to GitHub, then deploy and verify the Worker. With a configured Cloudflare CLI login or `CLOUDFLARE_API_TOKEN`:
+
+```sh
+npm run build
+npm run deploy -- --prebuilt --mode production
+```
+
+The initial deployment used the connected Cloudflare API because this environment has connector authorization rather than a CLI token. `scripts/cloudflare-assets.mjs` emits the build manifest, uploads requested assets using a session JWT through hidden stdin, and emits the bundle for multipart upload. No credentials are stored on disk. Preserve existing `secret_text` bindings when uploading the Worker.
+
+## Extension packaging
+
+The unpacked Chrome extension lives in `extension/`. It redirects new tabs to the hosted Salve URL, so website updates do not require an extension reinstall. For a self-hosted copy, change the destination in `extension/newtab.js` and its fallback link in `extension/newtab.html`.
+
+`npm run build` packages the extension into two generated, Git-ignored assets: `public/salve-new-tab.zip` and `public/downloads/salve-new-tab-v<version>.zip`. The version comes from `extension/manifest.json`; bump it when the extension itself changes. Both ZIPs are published with the Worker. See the [README installation guide](../README.md#make-salve-your-new-tab) for loading the extension in Chrome.
+
+## Data and fallbacks
+
+- **Weather:** Open-Meteo US ZIP geocoding and current temperature, weather code, and day/night status. ZIP lookup is cached for a week; weather for 15 minutes. Missing ZIP shows **Set your location**. Failed refreshes label saved weather as cached.
+- **Daily saint:** [ACoci86/daily-saints](https://github.com/ACoci86/daily-saints), a community-maintained traditional pre-1970 calendar, not an official modern Church calendar. Fetch the local `MM-DD`, validate the response date and names, and cache it for a day. Display the first entry as **Saint Andrew, ora pro nobis**, below the liturgical day and Gospel, in the same size as the Gospel. Clicking the invocation opens a cream-and-red editorial modal with the feast date, portrait, era, legacy, biography, patronage, and Wikipedia link when available. `/api/saint?date=YYYY-MM-DD` loads details on demand. Portraits link to the Commons source and include the author and license from the provider's `IMAGE-CREDITS.md`; uncredited or unavailable images are omitted. Calendar provenance and provider credits are in Settings, not repeated in the modal. If the API fails, `src/data/saints.json` supplies names for all 366 dates (564 entries), verified November 30, 2026; missing biographies show an unavailable message. Some entries are observances rather than individual saints; those are shown without an inappropriate saint invocation. The dataset's MIT license is in `public/licenses/daily-saints.txt`.
+- **Liturgical day:** stable [LitCal v5](https://litcal.johnromanodorazio.com/dist/), English US national calendar, civil year. Yearly calendars are cached for a day. The larger center heading shows the seasonal day, such as **Monday of the 1st Week of Advent**, independently of a saint's feast. Use a weekday entry when present; on feast days derive the seasonal week from LitCal's dated anchors (Advent, Baptism, Ash Wednesday and Easter), with Ordinary Time's second part counted back from Advent. Calendar arithmetic uses UTC date-only values to avoid DST and timezone shifts. Keep it plain text, without a liturgical dot.
+- **Today's Gospel:** the Catholic Readings API supplies the Gospel reference where available. Its new-tab link opens that local day's official USCCB readings page, which includes the Gospel. If the reference is unavailable, the date-specific link remains. This uses the modern US Mass readings, not the traditional saints calendar; no full Scripture passage is copied.
+- **Quotes:** [Catholic Readings API](https://github.com/cpbjr/catholic-readings-api), a community source. Use the matching date's short quote and its supplied attribution when available. When the quote is empty, missing or unavailable, select a deterministic daily verse from the bundled public-domain Douay-Rheims collection, including its Scripture reference. Its Psalm numbering differs from many modern translations. Do not attribute a fallback verse to the displayed saint. Sources remain linked in settings; quote availability does not affect either calendar.
+- **Wallpapers:** Unsplash horizontal photos in **Christmas, Churches & sacred architecture, Fall, Forests, Mixed nature, Mountains, Ocean, Spring, Summer, Textures, Winter**, sorted alphabetically by displayed name. Search results are not manually curated. Metadata is cached for six hours; current photo and unused pool are saved locally. Refresh restores the saved photo before first paint with no wallpaper transition or default-image flash. Failures keep the current background. Without a key, a licensed, manually selected Luca Bravo landscape is bundled locally; it is not sourced through the API. Credit: [Luca Bravo on Unsplash](https://unsplash.com/@lucabravo). [Unsplash license](https://unsplash.com/license).
+- **Fonts:** Google Font pairings: **Inter + Newsreader**, **Lato + Lora**, **Manrope + DM Serif Display**, **DM Sans + Libre Baskerville**, **Source Sans 3 + Crimson Pro**, **Playfair Display + Lato**, **Cormorant Garamond + Inter**, **Bodoni Moda + DM Sans**, **Fraunces + Manrope**, and **EB Garamond + Source Sans 3**. First font: clock; second font: quote. The latter five use serif clock faces with suitable weights and spacing; their UI uses the companion sans-serif. All font files are self-hosted, with SIL Open Font Licenses in `public/fonts/`. Only visible fonts load, and the saved pairing is restored before first paint. The saint biography modal uses Newsreader for its editorial layout.
+
+No geolocation permission is needed. Weather requests transmit the chosen ZIP to the Worker and Open-Meteo; API wallpapers load images from Unsplash. Worker logs and traces are enabled. The hosted page is public, while settings and photo choices stay in each browser. No personal information is embedded in the page.

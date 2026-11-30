@@ -2,6 +2,8 @@
 
 - After code changes, build for deployment, commit and push to this GitHub repository, and deploy the `salve` Cloudflare Worker. The user has authorized this normal workflow; do not stop at local edits.
 - Do not run browser tests or use GitHub Actions. The user handles testing locally; only build as needed for deployment and confirm deployment status.
+- Do not routinely mention omitted testing or GitHub Actions in updates or final replies. Mention validation only when it adds useful information or explains a blocker.
+- Keep README.md public-facing and feature-focused. Put implementation, API, packaging and deployment details in docs/DEVELOPMENT.md. Keep manual Chrome installation and current extension download links easy to find.
 - Hosting is Cloudflare Workers at `https://salve.me-9a6.workers.dev/`. Use `cf` and `cloudflare.config.ts`; do not introduce Wrangler configuration.
 - Keep the main page minimal: landscape, clock, date, weather, the seasonal liturgical day (not a saint's feast title), a Gospel link opening in a new tab, a traditional saint invocation, and one attributed daily quote. Keep the Gospel and invocation the same font size, below the larger day heading. The invocation opens a biography modal; keep quote/attribution and the day heading plain text, and do not restore the liturgical dot. Put customization in settings.
 - Saint portraits must include their source, author and license. Omit images if attribution cannot be resolved. Keep traditional saint data distinct from the modern US celebration and Gospel.
@@ -11,4 +13,4 @@
 - Unsplash API photos must use returned image URLs, visible photographer/Unsplash credit, and selection tracking. Keep the bundled fallback usable without an API key.
 - Use the browser's local calendar date for daily behavior. LitCal date fields describe calendar days, not instants to shift into another timezone.
 
-See README.md for commands, deployment, data sources, and new-tab installation.
+See README.md for features and new-tab installation, and docs/DEVELOPMENT.md for commands, deployment, and data sources.

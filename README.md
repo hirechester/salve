@@ -1,81 +1,138 @@
-# Salve
+<p align="center">
+  <img src="public/favicon.png" width="144" alt="Salve's illuminated S logo">
+</p>
 
-A quieter beginning: a minimal personal new-tab page inspired by old Leoh. Scenic photography, a live clock, ZIP-based weather, a daily saint, the modern US Catholic celebration, and an attributed daily quote or Scripture verse.
+<h1 align="center">Salve</h1>
 
-**Live:** https://salve.me-9a6.workers.dev/
+<p align="center"><strong>A quieter beginning, every new tab.</strong></p>
+<p align="center">Beautiful photography, the time and weather, and a moment for prayer.</p>
 
-## Use it as your new tab
+<p align="center">
+  <a href="https://salve.me-9a6.workers.dev/">Open Salve</a> ·
+  <a href="https://salve.me-9a6.workers.dev/downloads/salve-new-tab-v1.0.0.zip">Download for Chrome · v1.0.0</a> ·
+  <a href="#make-salve-your-new-tab">Installation</a>
+</p>
 
-Chrome's startup-page setting does not replace every new tab. Salve includes a tiny Manifest V3 redirect extension, with no permissions or Web Store publication required.
+Inspired by the calm of old Leoh and Momentum, Salve gives your browser a place to pause. Open a tab to a beautiful view, see where you are in the Church year, and carry a small reminder of prayer into the rest of your day.
 
-1. Download [salve-new-tab.zip](https://salve.me-9a6.workers.dev/salve-new-tab.zip) and extract it to a permanent folder.
-2. Open `chrome://extensions` and turn on **Developer mode**.
-3. Click **Load unpacked** and select the extracted folder containing `manifest.json`.
-4. Open a new tab. If Chrome asks whether to keep the new-tab change, choose **Keep it**.
+No account to create. No dashboard to organize. Your preferences stay in your browser.
 
-You can also load the `extension/` directory from this repository. Keep the folder where you installed it. Remove the extension to restore Chrome's standard new-tab page. If the deployment URL changes, update `extension/newtab.js` and the fallback link in `extension/newtab.html`, then rebuild.
+## The day, at a glance
 
-## Customize
+A large clock and local date anchor the page, with the details you want close by:
 
-Open the bottom-right settings gear. Choose a wallpaper theme and one of ten Google Font pairings, pin the current image, adjust dimming, enter a five-digit US ZIP code, select °F/°C or a 24-hour clock, and show or hide Church content and quotes. The custom font menu renders each font name in its own typeface and supports arrows, Home/End, typing, Enter/Space, and Escape. The first font is for the clock; the second is for the quote. Five pairings use a serif clock. Selecting a pair previews it immediately; closing settings without saving restores the saved pairing. Click **Make it mine** to save. Settings stay in this browser; there are no accounts or cross-device sync.
+- **Your time.** Choose a 12- or 24-hour clock.
+- **Your weather.** See current conditions and temperature for your US ZIP code, with a familiar **City, ST** label such as **Cumming, GA**.
+- **Your view.** A fresh photograph each day, or a favorite you keep for a while.
+- **Your preferences.** Appearance and daily content controls stay tucked into Settings.
 
-Photos rotate once per local calendar day. **Next wallpaper** selects another photo; **Keep this photo** pauses rotation. A new theme resumes rotation. Without Unsplash credentials, the bundled landscape remains available, and settings explain the connection status.
+Salve follows your browser's local day, so the date and daily content turn over at your own midnight.
 
-## Connect Unsplash
+## A moment with the Church
 
-Register a developer application at https://unsplash.com/developers. In **Cloudflare → Workers & Pages → salve → Settings → Variables and Secrets**, add a **Secret** named `UNSPLASH_ACCESS_KEY` with the application's **Access Key**, then deploy the saved setting. Reload Salve to enable themed wallpapers. The separate Unsplash Secret Key is not needed.
+The center of the page keeps three small reminders together:
 
-For local development, put `UNSPLASH_ACCESS_KEY=your-access-key` in `.dev.vars` (ignored by Git). Never put the key in frontend code or GitHub. The Worker signs API requests; the browser receives photo URLs and public credits only.
+| On your new tab | What you'll find |
+| --- | --- |
+| **The liturgical day** | A seasonal heading such as *Monday of the 1st Week of Advent* or *Tuesday of the 27th Week of Ordinary Time*. |
+| **Today's Gospel** | The day's Gospel reference, with a link that opens the official USCCB daily readings in a new tab. |
+| **A saint to remember** | An invitation to pray, such as *Saint Andrew, ora pro nobis*. Click it to learn about the saint. |
 
-API photos remain hotlinked to Unsplash's image CDN. Each selected background triggers Unsplash's download-event endpoint. Credits link to the photographer and photo with referral parameters. Results are batched and cached; opening the same day's photo does not call the photo API again. See [Unsplash guidelines](https://help.unsplash.com/en/articles/2511245-unsplash-api-guidelines).
+A daily quote sits quietly below. When a saint's quote isn't available, Salve offers a Scripture verse with its reference from the Douay-Rheims Bible.
 
-## Development and deployment
+The liturgical day and Gospel use the modern US Roman Catholic calendar. Daily saints follow the traditional pre-1970 calendar, so their dates can differ from modern feast days.
 
-Node.js 24 and Python 3 (for packaging the extension ZIP) are required.
+## Get to know the saint of the day
 
-```sh
-npm ci
-npm run dev
-npm run typecheck
-npm test
-npm run build
-npm run test:browser
-```
+Click the saint's invocation to open a reading panel inspired by the warmth of a printed prayer book:
 
-The project uses TypeScript, Vite, the Cloudflare Vite plugin, and `cf`. Static assets serve directly from Workers Static Assets; `/api/*` invokes the Worker. Worker types are generated from `cloudflare.config.ts`. Frontend and Worker TypeScript checks are separate to avoid mixing browser and Workers DOM types. The Cloudflare CLI and Vite plugin are release candidates pinned in the lockfile.
+- A portrait, with its artist and source credit.
+- The saint's era and a short introduction to their legacy.
+- A readable biography and patronage.
+- A Wikipedia link for further reading, when available.
 
-Browser tests can target the deployed Worker:
+Saint names cover **all 366 days**, including leap day. Portraits and biography details appear when the source provides them; a missing portrait doesn't prevent you from reading about the saint.
 
-```sh
-SALVE_TEST_URL=https://salve.me-9a6.workers.dev npm run test:browser
-```
+## Choose the view
 
-Playwright uses system Chromium when present; otherwise install its browser with `npx playwright install chromium`. Live tests read `HTTPS_PROXY` in proxy-based cloud environments. Node network requests may also need `NODE_USE_ENV_PROXY=1`.
+Find a background that suits the season or your mood. Salve includes **11 wallpaper themes**, alphabetically arranged:
 
-For cloud environments where the local Cloudflare preview runner cannot connect, or Chromium does not trust an environment proxy CA, use the non-mutating built-assets preview instead. It serves the production build locally and forwards API requests to the live Worker with normal system HTTPS certificate verification:
+**Christmas · Churches & sacred architecture · Fall · Forests · Mixed nature · Mountains · Ocean · Spring · Summer · Textures · Winter**
 
-```sh
-python3 scripts/preview.py
-SALVE_TEST_URL=http://localhost:3000 npm run test:browser
-```
+- **A new view each day.** Photography changes with your local calendar day.
+- **Find another favorite.** Use **Next wallpaper** whenever you'd like a different image.
+- **Stay a little longer.** Choose **Keep this photo** to pause the daily rotation.
+- **Set the mood.** Adjust background dimming so the photograph and text feel right together.
+- **Pick up where you left off.** Refreshing restores your chosen view without flashing a different wallpaper or fading between images.
 
-After checks pass, commit and push changes to GitHub, then deploy and verify the Worker. With a configured Cloudflare CLI login or `CLOUDFLARE_API_TOKEN`:
+Photography comes from Unsplash, with a photographer credit in the corner.
 
-```sh
-npm run build
-npm run deploy -- --prebuilt --mode production
-```
+## Find your type
 
-The initial deployment used the connected Cloudflare API because this environment has connector authorization rather than a CLI token. `scripts/cloudflare-assets.mjs` emits the build manifest, uploads requested assets using a session JWT through hidden stdin, and emits the bundle for multipart upload. No credentials are stored on disk. Preserve existing `secret_text` bindings when uploading the Worker.
+Choose from **10 Google Font pairings**, including five with a serif clock. The custom font menu shows every name in its actual typeface, so you can compare them before choosing.
 
-## Data and fallbacks
+| Clock | Quote |
+| --- | --- |
+| Inter | Newsreader |
+| Lato | Lora |
+| Manrope | DM Serif Display |
+| DM Sans | Libre Baskerville |
+| Source Sans 3 | Crimson Pro |
+| **Playfair Display** | Lato |
+| **Cormorant Garamond** | Inter |
+| **Bodoni Moda** | DM Sans |
+| **Fraunces** | Manrope |
+| **EB Garamond** | Source Sans 3 |
 
-- **Weather:** Open-Meteo US ZIP geocoding and current temperature, weather code, and day/night status. ZIP lookup is cached for a week; weather for 15 minutes. Missing ZIP shows **Set your location**. Failed refreshes label saved weather as cached.
-- **Daily saint:** [ACoci86/daily-saints](https://github.com/ACoci86/daily-saints), a community-maintained traditional pre-1970 calendar, not an official modern Church calendar. Fetch the local `MM-DD`, validate the response date and names, and cache it for a day. Display the first entry as **Saint Andrew, ora pro nobis**, below the liturgical day and Gospel, in the same size as the Gospel. Clicking the invocation opens a cream-and-red editorial modal with the feast date, portrait, era, legacy, biography, patronage, and Wikipedia link when available. `/api/saint?date=YYYY-MM-DD` loads details on demand. Portraits link to the Commons source and include the author and license from the provider's `IMAGE-CREDITS.md`; uncredited or unavailable images are omitted. Calendar provenance and provider credits are in Settings, not repeated in the modal. If the API fails, `src/data/saints.json` supplies names for all 366 dates (564 entries), verified November 30, 2026; missing biographies show an unavailable message. Some entries are observances rather than individual saints; those are shown without an inappropriate saint invocation. The dataset's MIT license is in `public/licenses/daily-saints.txt`.
-- **Liturgical day:** stable [LitCal v5](https://litcal.johnromanodorazio.com/dist/), English US national calendar, civil year. Yearly calendars are cached for a day. The larger center heading shows the seasonal day, such as **Monday of the 1st Week of Advent**, independently of a saint's feast. Use a weekday entry when present; on feast days derive the seasonal week from LitCal's dated anchors (Advent, Baptism, Ash Wednesday and Easter), with Ordinary Time's second part counted back from Advent. Calendar arithmetic uses UTC date-only values to avoid DST and timezone shifts. Keep it plain text, without a liturgical dot.
-- **Today's Gospel:** the Catholic Readings API supplies the Gospel reference where available. Its new-tab link opens that local day's official USCCB readings page, which includes the Gospel. If the reference is unavailable, the date-specific link remains. This uses the modern US Mass readings, not the traditional saints calendar; no full Scripture passage is copied.
-- **Quotes:** [Catholic Readings API](https://github.com/cpbjr/catholic-readings-api), a community source. Use the matching date's short quote and its supplied attribution when available. When the quote is empty, missing or unavailable, select a deterministic daily verse from the bundled public-domain Douay-Rheims collection, including its Scripture reference. Its Psalm numbering differs from many modern translations. Do not attribute a fallback verse to the displayed saint. Sources remain linked in settings; quote availability does not affect either calendar.
-- **Wallpapers:** Unsplash horizontal photos in **Christmas, Churches & sacred architecture, Fall, Forests, Mixed nature, Mountains, Ocean, Spring, Summer, Textures, Winter**, sorted alphabetically by displayed name. Search results are not manually curated. Metadata is cached for six hours; current photo and unused pool are saved locally. Refresh restores the saved photo before first paint with no wallpaper transition or default-image flash. Failures keep the current background. Without a key, a licensed, manually selected Luca Bravo landscape is bundled locally; it is not sourced through the API. Credit: [Luca Bravo on Unsplash](https://unsplash.com/@lucabravo). [Unsplash license](https://unsplash.com/license).
-- **Fonts:** Google Font pairings: **Inter + Newsreader**, **Lato + Lora**, **Manrope + DM Serif Display**, **DM Sans + Libre Baskerville**, **Source Sans 3 + Crimson Pro**, **Playfair Display + Lato**, **Cormorant Garamond + Inter**, **Bodoni Moda + DM Sans**, **Fraunces + Manrope**, and **EB Garamond + Source Sans 3**. First font: clock; second font: quote. The latter five use serif clock faces with suitable weights and spacing; their UI uses the companion sans-serif. All font files are self-hosted, with SIL Open Font Licenses in `public/fonts/`. Only visible fonts load, and the saved pairing is restored before first paint. The saint biography modal uses Newsreader for its editorial layout.
+Select a pairing to preview it across the page, then choose **Make it mine** to save. Close Settings without saving to return to your previous look. The menu also supports keyboard navigation.
 
-No geolocation permission is needed. Weather requests transmit the chosen ZIP to the Worker and Open-Meteo; API wallpapers load images from Unsplash. Worker logs and traces are enabled. The hosted page is public, while settings and photo choices stay in each browser. No personal information is embedded in the page.
+## Weather without a location prompt
+
+Enter a five-digit US ZIP code in Settings to see your local temperature and conditions. Choose **Fahrenheit or Celsius**; no browser location permission is needed.
+
+Weather is optional. Leave the ZIP code blank if you'd rather keep the page even simpler.
+
+## Make Salve your new tab
+
+You can [open Salve directly](https://salve.me-9a6.workers.dev/) in any browser. To have Chrome open it whenever you create a new tab, install the small Salve New Tab extension manually:
+
+1. **[Download Salve New Tab v1.0.0](https://salve.me-9a6.workers.dev/downloads/salve-new-tab-v1.0.0.zip).**
+2. **Unzip it** into a folder you will keep on your computer.
+3. Open **`chrome://extensions`** and turn on **Developer mode**.
+4. Click **Load unpacked** and select the extracted folder containing `manifest.json`.
+5. Open a new tab. If Chrome asks whether to keep the change, choose **Keep it**.
+
+Keep the extracted folder in place after installation. Removing the extension restores Chrome's standard new-tab page. There is no Chrome Web Store listing to install from.
+
+### Downloads and updates
+
+| Download | Use |
+| --- | --- |
+| [**Salve New Tab v1.0.0**](https://salve.me-9a6.workers.dev/downloads/salve-new-tab-v1.0.0.zip) | Version-labeled ZIP for manual installation. |
+| [**Latest extension ZIP**](https://salve.me-9a6.workers.dev/salve-new-tab.zip) | A stable link to the extension packaged with the current app. |
+| [**Extension source**](extension/) | Load this folder directly if you've downloaded or cloned the repository. |
+
+The extension simply opens the hosted Salve page. **New Salve features appear automatically** when the website is updated; you don't need to reinstall the extension for each app update.
+
+The extension itself is currently **v1.0.0**. If a future update changes the extension, replace the files in its installed folder and click **Reload** on its card at `chrome://extensions`.
+
+## Make it yours
+
+Open the bottom-right Settings icon to choose your wallpaper theme, font pairing, background dimming, clock format, temperature units, and which daily content appears.
+
+Preferences are saved in this browser, with no account or cross-device sync. Photos, weather, and daily reading details use online sources; built-in saint names and Scripture help keep daily content available when a source is temporarily unavailable.
+
+## With thanks
+
+- [Unsplash](https://unsplash.com/) and its photographers for the views.
+- [Open-Meteo](https://open-meteo.com/) for weather and ZIP-code lookup.
+- [LitCal](https://litcal.johnromanodorazio.com/) for the modern liturgical calendar.
+- [Daily Saints](https://github.com/ACoci86/daily-saints) for traditional saint names, biographies, and portrait sources.
+- [Catholic Readings API](https://github.com/cpbjr/catholic-readings-api) for reading references and daily quotes, with Gospel links to [USCCB](https://bible.usccb.org/).
+- [Google Fonts](https://fonts.google.com/) and the designers behind Salve's typefaces.
+
+Portrait credits appear with each image. Data and font licenses retain their respective terms.
+
+---
+
+Want to run your own copy or contribute? See the [development guide](docs/DEVELOPMENT.md) for setup, data sources, extension packaging, and deployment.
