@@ -3,6 +3,7 @@ import { defaults, fallbackQuote, gospelForDate, localDate, normalizeSettings, s
 import { createFontPicker } from './font-picker';
 import { prepareLocalWallpaper, readLocalWallpaper, saveLocalWallpaper } from './local-wallpaper';
 import { initializeSafariSetup } from './safari-setup';
+import { initializeChromeSetup } from './chrome-setup';
 
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
 const input = (id: string) => $<HTMLInputElement>(id);
@@ -418,6 +419,7 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) { cl
 applySettings();
 renderLocalWallpaper();
 initializeSafariSetup(() => { if (settingsDialog.open) settingsDialog.close(); });
+initializeChromeSetup(() => { if (settingsDialog.open) settingsDialog.close(); });
 if (document.documentElement.hasAttribute('data-wallpaper-pending')) {
   initialWallpaperTimer = setTimeout(initialWallpaperFailed, 12000);
 }

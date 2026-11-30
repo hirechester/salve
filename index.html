@@ -40,7 +40,8 @@
     <footer class="bottom-bar">
       <div class="photo-credit" id="photo-credit">Photo by <a href="https://unsplash.com/@lucabravo?utm_source=salve&utm_medium=referral" target="_blank" rel="noopener noreferrer">Luca Bravo</a> on <a href="https://unsplash.com/?utm_source=salve&utm_medium=referral" target="_blank" rel="noopener noreferrer">Unsplash</a></div>
       <div class="quiet-controls">
-        <button type="button" class="safari-setup-link" id="safari-setup-reminder" aria-haspopup="dialog" aria-controls="safari-setup-dialog" hidden><img src="/safari.svg" width="20" height="20" alt="" aria-hidden="true" /><span>Use Salve for new tabs</span></button>
+        <button type="button" class="browser-setup-button" id="safari-setup-reminder" aria-haspopup="dialog" aria-controls="safari-setup-dialog" hidden><img src="/safari.svg" width="20" height="20" alt="" aria-hidden="true" /><span>Use Salve for new tabs</span></button>
+        <button type="button" class="browser-setup-button" id="chrome-setup-reminder" aria-haspopup="dialog" aria-controls="chrome-setup-dialog" hidden><img src="/chrome.svg" width="20" height="20" alt="" aria-hidden="true" /><span>Use Salve for new tabs</span></button>
         <button class="icon-button" id="next-photo" aria-label="Next wallpaper" title="Next wallpaper"></button>
         <button class="icon-button" id="pin-photo" aria-label="Keep this photo" title="Keep this photo" aria-pressed="false"></button>
         <span class="control-divider" aria-hidden="true"></span>
@@ -94,6 +95,11 @@
           <p class="section-description">A quieter beginning, every time you open a tab.</p>
           <button type="button" class="setup-guide-button" id="safari-setup-settings" aria-haspopup="dialog" aria-controls="safari-setup-dialog">Set up Safari new tabs</button>
         </section>
+        <section class="settings-section" id="chrome-settings-section" hidden>
+          <h3>At home in Chrome</h3>
+          <p class="section-description">Bring Salve to every new tab.</p>
+          <button type="button" class="setup-guide-button" id="chrome-setup-settings" aria-haspopup="dialog" aria-controls="chrome-setup-dialog">Set up Chrome new tabs</button>
+        </section>
         <p class="settings-error" id="settings-error" role="alert" hidden></p>
         <button class="save-button" type="submit">Make it mine</button>
         <p class="privacy-note">Made for a quieter beginning. Settings stay in this browser.</p>
@@ -116,15 +122,15 @@
         </article>
       </div>
     </dialog>
-    <dialog class="safari-setup-dialog" id="safari-setup-dialog" aria-labelledby="safari-setup-title">
+    <dialog class="browser-setup-dialog" id="safari-setup-dialog" aria-labelledby="safari-setup-title">
       <div class="dialog-heading"><div><p class="eyebrow">YOUR NEW SAFARI HOMEPAGE</p><h2 id="safari-setup-title">Make Salve your new tab.</h2></div><button type="button" class="close-button" id="close-safari-setup" aria-label="Close Safari setup">×</button></div>
-      <div class="safari-setup-layout">
-        <div class="safari-setup-instructions">
+      <div class="browser-setup-layout">
+        <div class="browser-setup-instructions">
           <p class="setup-intro">One small change in Safari, then a quieter beginning with every new tab.</p>
           <label for="safari-setup-url">Your Salve address</label>
-          <div class="safari-copy-row"><input type="text" id="safari-setup-url" readonly spellcheck="false" /><button type="button" class="setup-guide-button" id="copy-safari-url">Copy address</button></div>
-          <p class="field-note safari-copy-status" id="safari-copy-status" role="status" aria-live="polite"></p>
-          <ol class="safari-setup-steps">
+          <div class="browser-copy-row"><input type="text" id="safari-setup-url" readonly spellcheck="false" /><button type="button" class="setup-guide-button" id="copy-safari-url">Copy address</button></div>
+          <p class="field-note browser-copy-status" id="safari-copy-status" role="status" aria-live="polite"></p>
+          <ol class="browser-setup-steps">
             <li>Open <strong>Safari → Settings → General</strong>. <span>You can press <kbd>⌘</kbd> <kbd>,</kbd> to open Settings.</span></li>
             <li>Paste the address into <strong>Homepage</strong>.</li>
             <li>For <strong>New tabs open with</strong>, choose <strong>Homepage</strong>. <span>You can choose Homepage for new windows, too.</span></li>
@@ -138,7 +144,36 @@
           </a>
         </figure>
       </div>
-      <div class="safari-setup-actions"><button type="button" class="save-button" id="safari-setup-done">Got it</button></div>
+      <div class="browser-setup-actions"><button type="button" class="save-button" id="safari-setup-done">Got it</button></div>
+    </dialog>
+    <dialog class="browser-setup-dialog" id="chrome-setup-dialog" aria-labelledby="chrome-setup-title">
+      <div class="dialog-heading"><div><p class="eyebrow">YOUR NEW CHROME TAB</p><h2 id="chrome-setup-title">A quieter beginning, every tab.</h2></div><button type="button" class="close-button" id="close-chrome-setup" aria-label="Close Chrome setup">×</button></div>
+      <div class="browser-setup-layout">
+        <div class="browser-setup-instructions">
+          <p class="setup-intro">Add the Salve extension once, then open a fresh view with every new tab.</p>
+          <ol class="browser-setup-steps">
+            <li>Choose <strong>Download extension ZIP</strong>.</li>
+            <li><strong>Unzip it</strong> into a folder you’ll keep on your computer.</li>
+            <li>Open <strong>chrome://extensions</strong> in Chrome’s address bar.</li>
+            <li>Turn on <strong>Developer mode</strong> in the upper right.</li>
+            <li>Click <strong>Load unpacked</strong> and select the extracted folder. <span>Choose the folder containing manifest.json.</span></li>
+            <li>Open a new tab. If Chrome asks, choose <strong>Keep it</strong>.</li>
+          </ol>
+          <label for="chrome-extensions-url">Chrome’s extensions page</label>
+          <div class="browser-copy-row"><input type="text" id="chrome-extensions-url" readonly spellcheck="false" /><button type="button" class="setup-guide-button" id="copy-chrome-extensions">Copy address</button></div>
+          <p class="field-note browser-copy-status" id="chrome-copy-status" role="status" aria-live="polite"></p>
+          <details class="chrome-footer-help"><summary>See a gray bar at the bottom?</summary><p>Right-click Chrome’s footer and choose <strong>Hide footer on New Tab page</strong>. Your address bar will still be ready for typing.</p></details>
+        </div>
+        <section class="chrome-download-card" aria-labelledby="chrome-download-title">
+          <img src="/chrome.svg" width="64" height="64" alt="" aria-hidden="true" />
+          <h3 id="chrome-download-title">Salve for Chrome</h3>
+          <p class="chrome-extension-version" id="chrome-extension-version"></p>
+          <p>Your clock, weather, daily Gospel, and a saint to remember—with a view that feels like you.</p>
+          <a class="chrome-download-link" id="chrome-extension-download" href="/salve-new-tab.zip" download>Download extension ZIP</a>
+          <p class="field-note">Keep the extracted folder in place after installation. You can remove the extension anytime in Chrome’s extensions page.</p>
+        </section>
+      </div>
+      <div class="browser-setup-actions"><button type="button" class="save-button" id="chrome-setup-done">Got it</button></div>
     </dialog>
     <script type="module" src="/src/main.ts"></script>
   </body>

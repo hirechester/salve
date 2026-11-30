@@ -74,7 +74,9 @@ See the [README installation guide](../README.md#make-salve-your-new-tab) for br
 
 The `salve` Worker serves `salve.page` through a Cloudflare Custom Domain, declared in `cloudflare.config.ts` and attached in the Cloudflare account. Its original `https://salve.me-9a6.workers.dev/` address remains available for existing installs and local data. Browser storage is scoped by origin: settings and uploaded images at the old address are not automatically transferred to salve.page. The Chrome wrapper must be updated to v1.1.0 to use the new address and preserve address-bar focus. Safari Homepage users set their Homepage to `https://salve.page/`.
 
-## Safari setup and initial wallpaper loading
+## Browser setup guides and initial wallpaper loading
+
+`src/chrome-setup.ts` detects desktop Chrome and opens the manual installation guide. The download path and version label come from the shared extension manifest. The reminder is hidden in the Chrome extension frame and after a local dismissal; the guide remains accessible in Settings. The `chrome://extensions` address can be copied; a normal webpage cannot open that internal page directly.
 
 `src/safari-setup.ts` detects desktop Safari, exposes a setup shortcut and a Settings entry, and opens a labeled native dialog with the copyable canonical Salve URL. Clipboard failures select the address for manual copying. Dismissing the shortcut is local to that browser; the Settings guide remains accessible. The site cannot change Safari preferences or detect whether the user applied them.
 
@@ -95,3 +97,12 @@ Settings accepts JPG, PNG, WebP and AVIF files up to 15 MB. The browser decodes 
 - **Fonts:** Google Font pairings: **Inter + Newsreader**, **Lato + Lora**, **Manrope + DM Serif Display**, **DM Sans + Libre Baskerville**, **Source Sans 3 + Crimson Pro**, **Playfair Display + Lato**, **Cormorant Garamond + Inter**, **Bodoni Moda + DM Sans**, **Fraunces + Manrope**, and **EB Garamond + Source Sans 3**. First font: clock; second font: quote. The latter five use serif clock faces with suitable weights and spacing; their UI uses the companion sans-serif. All font files are self-hosted, with SIL Open Font Licenses in `public/fonts/`. Only visible fonts load, and the saved pairing is restored before first paint. The saint biography modal uses Newsreader for its editorial layout.
 
 No geolocation permission is needed. Weather requests transmit the chosen ZIP to the Worker and Open-Meteo; API wallpapers load images from Unsplash. Worker logs and traces are enabled. The hosted page is public, while settings and photo choices stay in each browser. No personal information is embedded in the page.
+
+
+## Optional Chrome Web Store distribution
+
+Publishing uses a Chrome Web Store developer account with a one-time registration fee and two-step verification. Upload the generated Chrome ZIP, complete the listing assets and single-purpose/privacy declarations, and submit it for review. A public privacy page and a justification for the salve.page host permission should be prepared before submitting. The current implementation displays the hosted site in a cross-origin iframe, isolated from extension APIs. Google’s Manifest V3 policy permits that context, provided reviewers can determine the full functionality and user-data handling. Describe the hosted app and its network services explicitly; do not describe this as a fully offline extension.
+
+Registration, payment, and submission are separate from normal Worker deployment. No Web Store account or listing has been created by this repository’s build scripts. Once a store listing is published, add its verified URL to the setup guide so users can install through the store.
+
+References: [Registration](https://developer.chrome.com/docs/webstore/register), [Publishing](https://developer.chrome.com/docs/webstore/publish), [Manifest V3 requirements](https://developer.chrome.com/docs/webstore/program-policies/mv3-requirements).

@@ -105,7 +105,9 @@ Salve uses one hosted page for **Chrome and Safari on Mac**, so new features arr
 
 ### Chrome
 
-To have Chrome open Salve whenever you create a new tab, install the small Salve New Tab extension manually:
+Open Salve in Chrome and choose **Use Salve for new tabs** for a guided installation with the current ZIP download. The guide is also available in Settings; its page reminder stays hidden when you’re already using the extension.
+
+To install manually:
 
 1. **[Download Salve New Tab v1.1.0](https://salve.page/downloads/salve-new-tab-v1.1.0.zip).**
 2. **Unzip it** into a folder you will keep on your computer.

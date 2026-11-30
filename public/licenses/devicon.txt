@@ -1,4 +1,5 @@
 Safari icon: https://github.com/devicons/devicon/blob/master/icons/safari/safari-original.svg
+Chrome icon: https://github.com/devicons/devicon/blob/master/icons/chrome/chrome-original.svg
 Source: Devicon (https://github.com/devicons/devicon)
 
 The MIT License (MIT)
