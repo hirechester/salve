@@ -10,6 +10,7 @@
 <p align="center">
   <a href="https://salve.me-9a6.workers.dev/">Open Salve</a> ·
   <a href="https://salve.me-9a6.workers.dev/downloads/salve-new-tab-v1.0.2.zip">Download for Chrome · v1.0.2</a> ·
+  <a href="#safari-on-mac">Safari setup</a> ·
   <a href="#make-salve-your-new-tab">Installation</a>
 </p>
 
@@ -100,7 +101,11 @@ Weather is optional. Leave the ZIP code blank if you'd rather keep the page even
 
 ## Make Salve your new tab
 
-You can [open Salve directly](https://salve.me-9a6.workers.dev/) in any browser. To have Chrome open it whenever you create a new tab, install the small Salve New Tab extension manually:
+Salve uses one hosted page for **Chrome and Safari on Mac**, so new features arrive in both automatically. Each browser keeps its own preferences and uploaded wallpapers.
+
+### Chrome
+
+To have Chrome open Salve whenever you create a new tab, install the small Salve New Tab extension manually:
 
 1. **[Download Salve New Tab v1.0.2](https://salve.me-9a6.workers.dev/downloads/salve-new-tab-v1.0.2.zip).**
 2. **Unzip it** into a folder you will keep on your computer.
@@ -110,17 +115,31 @@ You can [open Salve directly](https://salve.me-9a6.workers.dev/) in any browser.
 
 Keep the extracted folder in place after installation. Removing the extension restores Chrome's standard new-tab page. There is no Chrome Web Store listing to install from.
 
+### Safari on Mac
+
+Safari can open Salve in every new tab using its built-in Homepage option:
+
+1. Open **Safari → Settings → General**.
+2. Set **Homepage** to **https://salve.me-9a6.workers.dev/**.
+3. Set **New tabs open with** to **Homepage**.
+4. Optionally set **New windows open with** to **Homepage**, too.
+
+That is all you need for everyday use—no extension or App Store installation. The same wallpapers, fonts, weather, Gospel, saints, and local image uploads are available in Safari.
+
+Prefer an extension? The [Safari source kit](https://salve.me-9a6.workers.dev/salve-safari.zip) includes our shared extension and a Mac packaging helper. See the [Safari guide](docs/SAFARI.md) for temporary loading and Xcode packaging. The kit is source, not a signed Mac installer.
+
 ### Downloads and updates
 
 | Download | Use |
 | --- | --- |
 | [**Salve New Tab v1.0.2**](https://salve.me-9a6.workers.dev/downloads/salve-new-tab-v1.0.2.zip) | Version-labeled ZIP for manual installation. |
-| [**Latest extension ZIP**](https://salve.me-9a6.workers.dev/salve-new-tab.zip) | A stable link to the extension packaged with the current app. |
+| [**Latest Chrome extension ZIP**](https://salve.me-9a6.workers.dev/salve-new-tab.zip) | A stable link to the extension packaged with the current app. |
+| [**Safari source kit v1.0.2**](https://salve.me-9a6.workers.dev/downloads/salve-safari-v1.0.2.zip) | Shared extension source, a Mac packaging helper, and Safari instructions. |
 | [**Extension source**](extension/) | Load this folder directly if you've downloaded or cloned the repository. |
 
 The extension simply opens the hosted Salve page. **New Salve features appear automatically** when the website is updated; you don't need to reinstall the extension for each app update.
 
-The extension itself is currently **v1.0.2**. If a future update changes the extension, replace the files in its installed folder and click **Reload** on its card at `chrome://extensions`.
+Both extension packages use the shared wrapper version **v1.0.2**. Safari Homepage users need no downloads. For wrapper updates, Chrome users replace the installed files and click **Reload** at `chrome://extensions`; Safari extension users follow the [Safari update instructions](docs/SAFARI.md#keeping-both-browsers-current).
 
 ## Make it yours
 

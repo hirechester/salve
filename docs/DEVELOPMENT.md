@@ -51,11 +51,24 @@ npm run deploy -- --prebuilt --mode production
 
 The initial deployment used the connected Cloudflare API because this environment has connector authorization rather than a CLI token. `scripts/cloudflare-assets.mjs` emits the build manifest, uploads requested assets using a session JWT through hidden stdin, and emits the bundle for multipart upload. No credentials are stored on disk. Preserve existing `secret_text` bindings when uploading the Worker.
 
-## Extension packaging
+## Browser support and extension packaging
 
-The unpacked Chrome extension lives in `extension/`. It redirects new tabs to the hosted Salve URL, so website updates do not require an extension reinstall. For a self-hosted copy, change the destination in `extension/newtab.js` and its fallback link in `extension/newtab.html`.
+Maintain the hosted page for current Chrome and Safari on Mac. Safari can use its Homepage setting to open the same URL for every new tab, without an extension. Preferences and custom wallpapers are origin-local and do not sync between browsers. See the [Safari guide](SAFARI.md).
 
-`npm run build` packages the extension into two generated, Git-ignored assets: `public/salve-new-tab.zip` and `public/downloads/salve-new-tab-v<version>.zip`. The version comes from `extension/manifest.json`; bump it when the extension itself changes. Both ZIPs are published with the Worker. See the [README installation guide](../README.md#make-salve-your-new-tab) for loading the extension in Chrome.
+The shared WebExtension source lives in `extension/`. It redirects new tabs to the hosted Salve URL, so website updates do not require an extension reinstall. For a self-hosted copy, change the destination in `extension/newtab.js` and its fallback link in `extension/newtab.html`.
+
+`npm run build` packages both browsers using `scripts/package-extension.mjs`:
+
+| Artifact | Contents |
+| --- | --- |
+| `public/salve-new-tab.zip` and `public/downloads/salve-new-tab-v<version>.zip` | Chrome's unpacked extension files at the ZIP root. |
+| `public/salve-safari.zip` and `public/downloads/salve-safari-v<version>.zip` | The identical shared files inside `extension/`, plus the Safari guide and Mac helper. |
+
+All ZIPs are generated, Git-ignored, and published with the Worker. The version comes from `extension/manifest.json`; bump it when the shared wrapper changes and update the README's versioned download links for both browsers. Website-only changes do not require a wrapper version bump. Keep permissions minimal; neither package needs host permissions to redirect to Salve.
+
+On a Mac with full Xcode, `npm run safari:prepare` creates the native macOS host project using Apple's packager, falling back to the older converter tool name. It references the shared extension resources so later source changes appear in subsequent native builds. An optional output path can be passed after `--`. The default output `build/safari/` is ignored. Existing output is never overwritten; open the existing project for later builds, or choose a new destination. Native app building and signing occur on macOS, not in this Linux deployment environment. This repository publishes a source kit, not a signed `.app` or iOS installer.
+
+See the [README installation guide](../README.md#make-salve-your-new-tab) for browser setup.
 
 ## Local wallpapers
 

@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "cf dev --host 0.0.0.0 --port 3000",
     "build": "node scripts/package-extension.mjs && cf build",
+    "safari:prepare": "bash scripts/prepare-safari.sh",
     "deploy": "cf deploy",
     "typecheck": "cf workers types && tsc --noEmit && tsc --noEmit -p tsconfig.worker.json",
     "test": "node --import tsx --test test/*.test.ts",
