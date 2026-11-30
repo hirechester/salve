@@ -106,3 +106,10 @@ Publishing uses a Chrome Web Store developer account with a one-time registratio
 Registration, payment, and submission are separate from normal Worker deployment. No Web Store account or listing has been created by this repository’s build scripts. Once a store listing is published, add its verified URL to the setup guide so users can install through the store.
 
 References: [Registration](https://developer.chrome.com/docs/webstore/register), [Publishing](https://developer.chrome.com/docs/webstore/publish), [Manifest V3 requirements](https://developer.chrome.com/docs/webstore/program-policies/mv3-requirements).
+
+
+## Link previews
+
+The initial HTML contains a canonical title/description, Open Graph metadata for iMessage and other link previews, and a large-image Twitter card. The preview image is the self-hosted `public/salve-share-v1.png` (1731 × 908), featuring the illuminated S logo and Salve branding inside a browser window. All preview URLs use `https://salve.page/`; scrapers do not need JavaScript or a configured browser. The Apple touch icon uses the existing S favicon.
+
+The preview image has a versioned filename and immutable cache headers. For a new design, publish a new filename and update both sets of image metadata, actual width/height, image alt text, and the matching `_headers` rule. Keep the HTML cache revalidating. Messaging clients may retain previews already generated for a URL; changing the page cannot update a previously sent message.
