@@ -1,0 +1,24 @@
+// Run before first paint, without waiting for the application bundle or APIs.
+// Only preload the selected image, so refreshes never display the default first.
+(() => {
+  let image = '/wallpaper.jpg';
+  try {
+    const saved = JSON.parse(localStorage.getItem('salve:photo') || 'null');
+    if (typeof saved?.photo?.url === 'string') {
+      const url = new URL(saved.photo.url);
+      if (url.protocol === 'https:' && url.hostname === 'images.unsplash.com') {
+        image = url.href;
+        document.documentElement.style.setProperty('--wallpaper-image', `url(${JSON.stringify(image)})`);
+      }
+    }
+    const settings = JSON.parse(localStorage.getItem('salve:settings') || 'null');
+    if (typeof settings?.dim === 'number' && Number.isFinite(settings.dim)) {
+      document.documentElement.style.setProperty('--dim', String(Math.min(65, Math.max(10, settings.dim)) / 100));
+    }
+  } catch { /* Storage can be unavailable; the bundled background still works. */ }
+  const preload = document.createElement('link');
+  preload.rel = 'preload';
+  preload.as = 'image';
+  preload.href = image;
+  document.head.append(preload);
+})();

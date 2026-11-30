@@ -1,5 +1,39 @@
 import { test, expect } from '@playwright/test';
 
+test('refresh selects the saved wallpaper before the app or image finishes loading', async ({ page }) => {
+  const imageUrl = 'https://images.unsplash.com/saved-wallpaper';
+  await page.addInitScript(url => {
+    localStorage.setItem('salve:photo', JSON.stringify({ photo: { url }, date: '2026-11-30', theme: 'forests' }));
+    localStorage.setItem('salve:settings', JSON.stringify({ dim: 45 }));
+  }, imageUrl);
+  // Simulate a slow application bundle and a slow wallpaper independently.
+  await page.route('**/assets/*.js', r => r.fulfill({ contentType: 'application/javascript', body: '' }));
+  let releaseImage!: () => void;
+  const imageGate = new Promise<void>(resolve => { releaseImage = resolve; });
+  await page.route(imageUrl, async r => { await imageGate; await r.fulfill({ path: 'public/wallpaper.jpg', contentType: 'image/jpeg' }); });
+  const requests: string[] = [];
+  page.on('request', r => requests.push(r.url()));
+  try {
+    await page.goto('/', { waitUntil: 'domcontentloaded' });
+    await expect(page.locator('#landscape')).toHaveCSS('background-image', `url("${imageUrl}")`);
+    await expect(page.locator('#landscape')).toHaveCSS('transition-duration', '0s');
+    expect(await page.evaluate(() => document.documentElement.style.getPropertyValue('--dim'))).toBe('0.45');
+    expect(requests.some(url => new URL(url).pathname === '/wallpaper.jpg')).toBe(false);
+    expect(await page.locator('link[rel=preload][as=image]').getAttribute('href')).toBe(imageUrl);
+  } finally { releaseImage(); }
+});
+
+test('a saved photo that cannot load falls back to the bundled landscape', async ({ page }) => {
+  await page.addInitScript(() => {
+    localStorage.setItem('salve:photo', JSON.stringify({ photo: { url: 'https://images.unsplash.com/unavailable-photo' }, date: '2026-11-30', theme: 'nature' }));
+  });
+  await page.route('https://images.unsplash.com/**', r => r.abort());
+  await page.route('**/api/status', r => r.fulfill({ json: { wallpapersConfigured: false } }));
+  await page.goto('/');
+  await expect(page.locator('#landscape')).toHaveCSS('background-image', /\/wallpaper\.jpg/);
+  await expect(page.locator('#clock')).toHaveText(/\d{1,2}:\d{2}/);
+});
+
 test('real page loads, opens settings, persists preferences and adapts to mobile', async ({ page }) => {
   const errors: string[] = [];
   page.on('pageerror', e => errors.push(e.message));

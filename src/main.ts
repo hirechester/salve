@@ -271,7 +271,12 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) { cl
 applySettings();
 if (currentPhoto?.photo) {
   const saved = currentPhoto;
-  void displayPhoto(saved.photo, () => currentPhoto === saved).catch(() => { if (currentPhoto === saved) currentPhoto = null; });
+  void displayPhoto(saved.photo, () => currentPhoto === saved).catch(() => {
+    if (currentPhoto !== saved) return;
+    currentPhoto = null;
+    document.documentElement.style.removeProperty('--wallpaper-image');
+    void loadPhoto();
+  });
 }
 void loadWeather(); void loadDay();
 void api<{ wallpapersConfigured: boolean }>('/api/status').then(async status => {
