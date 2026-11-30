@@ -8,8 +8,8 @@
 <p align="center">Beautiful photography, the time and weather, and a moment for prayer.</p>
 
 <p align="center">
-  <a href="https://salve.me-9a6.workers.dev/">Open Salve</a> ·
-  <a href="https://salve.me-9a6.workers.dev/downloads/salve-new-tab-v1.0.2.zip">Download for Chrome · v1.0.2</a> ·
+  <a href="https://salve.page/">Open Salve</a> ·
+  <a href="https://salve.page/downloads/salve-new-tab-v1.1.0.zip">Download for Chrome · v1.1.0</a> ·
   <a href="#safari-on-mac">Safari setup</a> ·
   <a href="#make-salve-your-new-tab">Installation</a>
 </p>
@@ -107,7 +107,7 @@ Salve uses one hosted page for **Chrome and Safari on Mac**, so new features arr
 
 To have Chrome open Salve whenever you create a new tab, install the small Salve New Tab extension manually:
 
-1. **[Download Salve New Tab v1.0.2](https://salve.me-9a6.workers.dev/downloads/salve-new-tab-v1.0.2.zip).**
+1. **[Download Salve New Tab v1.1.0](https://salve.page/downloads/salve-new-tab-v1.1.0.zip).**
 2. **Unzip it** into a folder you will keep on your computer.
 3. Open **`chrome://extensions`** and turn on **Developer mode**.
 4. Click **Load unpacked** and select the extracted folder containing `manifest.json`.
@@ -122,26 +122,28 @@ Safari can open Salve in every new tab using its built-in Homepage option. On yo
 To set it up manually:
 
 1. Open **Safari → Settings → General**.
-2. Set **Homepage** to **https://salve.me-9a6.workers.dev/**.
+2. Set **Homepage** to **https://salve.page/**.
 3. Set **New tabs open with** to **Homepage**.
 4. Optionally set **New windows open with** to **Homepage**, too.
 
 That is all you need for everyday use—no extension or App Store installation. The same wallpapers, fonts, weather, Gospel, saints, and local image uploads are available in Safari.
 
-Prefer an extension? The [Safari source kit](https://salve.me-9a6.workers.dev/salve-safari.zip) includes our shared extension and a Mac packaging helper. See the [Safari guide](docs/SAFARI.md) for temporary loading and Xcode packaging. The kit is source, not a signed Mac installer.
+Prefer an extension? The [Safari source kit](https://salve.page/salve-safari.zip) includes our shared extension and a Mac packaging helper. See the [Safari guide](docs/SAFARI.md) for temporary loading and Xcode packaging. The kit is source, not a signed Mac installer.
 
 ### Downloads and updates
 
 | Download | Use |
 | --- | --- |
-| [**Salve New Tab v1.0.2**](https://salve.me-9a6.workers.dev/downloads/salve-new-tab-v1.0.2.zip) | Version-labeled ZIP for manual installation. |
-| [**Latest Chrome extension ZIP**](https://salve.me-9a6.workers.dev/salve-new-tab.zip) | A stable link to the extension packaged with the current app. |
-| [**Safari source kit v1.0.2**](https://salve.me-9a6.workers.dev/downloads/salve-safari-v1.0.2.zip) | Shared extension source, a Mac packaging helper, and Safari instructions. |
+| [**Salve New Tab v1.1.0**](https://salve.page/downloads/salve-new-tab-v1.1.0.zip) | Version-labeled ZIP for manual installation. |
+| [**Latest Chrome extension ZIP**](https://salve.page/salve-new-tab.zip) | A stable link to the extension packaged with the current app. |
+| [**Safari source kit v1.1.0**](https://salve.page/downloads/salve-safari-v1.1.0.zip) | Shared extension source, a Mac packaging helper, and Safari instructions. |
 | [**Extension source**](extension/) | Load this folder directly if you've downloaded or cloned the repository. |
 
-The extension simply opens the hosted Salve page. **New Salve features appear automatically** when the website is updated; you don't need to reinstall the extension for each app update.
+The Chrome extension displays the hosted Salve page inside its new-tab page, keeping Chrome’s address bar ready for typing. **New Salve features appear automatically** when the website is updated; you don't need to reinstall the extension for each app update.
 
-Both extension packages use the shared wrapper version **v1.0.2**. Safari Homepage users need no downloads. For wrapper updates, Chrome users replace the installed files and click **Reload** at `chrome://extensions`; Safari extension users follow the [Safari update instructions](docs/SAFARI.md#keeping-both-browsers-current).
+Moving from the original workers.dev address? Your saved preferences and local images remain at that address. Choose your preferences and image once at **salve.page**.
+
+Both extension packages use the shared wrapper version **v1.1.0**. Safari Homepage users need no downloads. For wrapper updates, Chrome users replace the installed files and click **Reload** at `chrome://extensions`; Safari extension users follow the [Safari update instructions](docs/SAFARI.md#keeping-both-browsers-current).
 
 ## Make it yours
 

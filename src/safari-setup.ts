@@ -9,7 +9,7 @@ export function initializeSafariSetup(closeSettings: () => void) {
   const reminder = get<HTMLButtonElement>('safari-setup-reminder');
   const address = get<HTMLInputElement>('safari-setup-url');
   const status = get<HTMLElement>('safari-copy-status');
-  address.value = `${location.origin}/`;
+  address.value = 'https://salve.page/';
   get<HTMLElement>('safari-settings-section').hidden = false;
   try { reminder.hidden = localStorage.getItem('salve:safari-setup-dismissed') === '1'; }
   catch { reminder.hidden = false; }

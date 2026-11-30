@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Salve New Tab",
-  "version": "1.0.2",
+  "version": "1.1.0",
   "description": "A minimal Catholic new tab with a clock, weather, daily Gospel, liturgical calendar, saints, and optional Unsplash backgrounds.",
   "chrome_url_overrides": {
     "newtab": "newtab.html"
@@ -11,5 +11,11 @@
     "32": "icon.png",
     "48": "icon.png",
     "128": "icon.png"
+  },
+  "host_permissions": [
+    "https://salve.page/*"
+  ],
+  "content_security_policy": {
+    "extension_pages": "script-src 'self'; object-src 'self'; style-src 'self'; frame-src https://salve.page"
   }
 }

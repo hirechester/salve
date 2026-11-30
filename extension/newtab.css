@@ -1,0 +1,6 @@
+html{background:#26392f;color:#f7f7f0;font-family:system-ui}
+body{margin:0;overflow:hidden}
+main{display:grid;place-items:center;height:100vh}
+a{color:inherit}
+iframe{position:fixed;inset:0;border:0;width:100%;height:100%;background:#26392f}
+[hidden]{display:none!important}

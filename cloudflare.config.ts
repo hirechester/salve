@@ -8,6 +8,7 @@ export default defineConfig({
     entrypoint,
     compatibilityDate: '2026-11-30',
     workersDev: true,
+    domains: ['salve.page'],
     assets: { runWorkerFirst: ['/api/*'] },
     env: { ASSETS: bindings.assets(), UNSPLASH_ACCESS_KEY: bindings.secret() },
     observability: { enabled: true, redactQueryString: true, traces: { enabled: true } },

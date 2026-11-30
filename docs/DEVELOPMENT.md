@@ -30,7 +30,7 @@ The project uses TypeScript, Vite, the Cloudflare Vite plugin, and `cf`. Static 
 Browser tests can target the deployed Worker:
 
 ```sh
-SALVE_TEST_URL=https://salve.me-9a6.workers.dev npm run test:browser
+SALVE_TEST_URL=https://salve.page npm run test:browser
 ```
 
 Playwright uses system Chromium when present; otherwise install its browser with `npx playwright install chromium`. Live tests read `HTTPS_PROXY` in proxy-based cloud environments. Node network requests may also need `NODE_USE_ENV_PROXY=1`.
@@ -55,7 +55,7 @@ The initial deployment used the connected Cloudflare API because this environmen
 
 Maintain the hosted page for current Chrome and Safari on Mac. Safari can use its Homepage setting to open the same URL for every new tab, without an extension. Preferences and custom wallpapers are origin-local and do not sync between browsers. See the [Safari guide](SAFARI.md).
 
-The shared WebExtension source lives in `extension/`. It redirects new tabs to the hosted Salve URL, so website updates do not require an extension reinstall. For a self-hosted copy, change the destination in `extension/newtab.js` and its fallback link in `extension/newtab.html`.
+The shared WebExtension source lives in `extension/`. Chrome embeds `https://salve.page/` in the extension new-tab document to preserve Chrome’s default omnibox focus; the Safari branch redirects directly to the same URL. Website updates do not require an extension reinstall. For a self-hosted copy, update the destination in `extension/newtab.js`, its fallback link in `extension/newtab.html`, the manifest’s host permissions and frame CSP, the Safari setup address, and the canonical link in `index.html`.
 
 `npm run build` packages both browsers using `scripts/package-extension.mjs`:
 
@@ -64,15 +64,19 @@ The shared WebExtension source lives in `extension/`. It redirects new tabs to t
 | `public/salve-new-tab.zip` and `public/downloads/salve-new-tab-v<version>.zip` | Chrome's unpacked extension files at the ZIP root. |
 | `public/salve-safari.zip` and `public/downloads/salve-safari-v<version>.zip` | The identical shared files inside `extension/`, plus the Safari guide and Mac helper. |
 
-All ZIPs are generated, Git-ignored, and published with the Worker. The version comes from `extension/manifest.json`; bump it when the shared wrapper changes and update the README's versioned download links for both browsers. Website-only changes do not require a wrapper version bump. Keep permissions minimal; neither package needs host permissions to redirect to Salve.
+All ZIPs are generated, Git-ignored, and published with the Worker. The version comes from `extension/manifest.json`; bump it when the shared wrapper changes and update the README's versioned download links for both browsers. Website-only changes do not require a wrapper version bump. The manifest grants only `https://salve.page/*` host access. Chrome uses that permission to give the embedded page its normal first-party storage partition, sharing settings with a direct visit to salve.page. No content scripts, browsing-history access, or broad host permissions are requested. The site CSP allows framing only by `chrome-extension:` ancestors; web pages cannot embed it.
 
 On a Mac with full Xcode, `npm run safari:prepare` creates the native macOS host project using Apple's packager, falling back to the older converter tool name. It references the shared extension resources so later source changes appear in subsequent native builds. An optional output path can be passed after `--`. The default output `build/safari/` is ignored. Existing output is never overwritten; open the existing project for later builds, or choose a new destination. Native app building and signing occur on macOS, not in this Linux deployment environment. This repository publishes a source kit, not a signed `.app` or iOS installer.
 
 See the [README installation guide](../README.md#make-salve-your-new-tab) for browser setup.
 
+## Hosting and local data
+
+The `salve` Worker serves `salve.page` through a Cloudflare Custom Domain, declared in `cloudflare.config.ts` and attached in the Cloudflare account. Its original `https://salve.me-9a6.workers.dev/` address remains available for existing installs and local data. Browser storage is scoped by origin: settings and uploaded images at the old address are not automatically transferred to salve.page. The Chrome wrapper must be updated to v1.1.0 to use the new address and preserve address-bar focus. Safari Homepage users set their Homepage to `https://salve.page/`.
+
 ## Safari setup and initial wallpaper loading
 
-`src/safari-setup.ts` detects desktop Safari, exposes a setup shortcut and a Settings entry, and opens a labeled native dialog with a copyable origin URL. Clipboard failures select the address for manual copying. Dismissing the shortcut is local to that browser; the Settings guide remains accessible. The site cannot change Safari preferences or detect whether the user applied them.
+`src/safari-setup.ts` detects desktop Safari, exposes a setup shortcut and a Settings entry, and opens a labeled native dialog with the copyable canonical Salve URL. Clipboard failures select the address for manual copying. Dismissing the shortcut is local to that browser; the Settings guide remains accessible. The site cannot change Safari preferences or detect whether the user applied them.
 
 The pre-paint wallpaper script restores saved local/Unsplash images, or sets the image to `none` and marks the root as pending. On a fresh session, only the first decoded daily image is painted. Missing API configuration, request failures, or a 12-second initial deadline commit the bundled fallback and invalidate pending selections; a late request cannot swap in another photo. Automatic retries are paused for that local day in the current page; a deliberate photo/theme change can still select a new image. Credits stay hidden until a photo is chosen.
 

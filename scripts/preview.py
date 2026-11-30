@@ -6,7 +6,7 @@ from urllib.error import HTTPError
 import json
 
 ROOT = Path(__file__).resolve().parent.parent / '.cloudflare/output/v1/workers/default/assets'
-UPSTREAM = 'https://salve.me-9a6.workers.dev'
+UPSTREAM = 'https://salve.page'
 
 class Handler(SimpleHTTPRequestHandler):
     def __init__(self, *args, **kwargs):
