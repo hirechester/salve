@@ -17,7 +17,7 @@ You can also load the `extension/` directory from this repository. Keep the fold
 
 ## Customize
 
-Open the bottom-right settings gear. Choose a wallpaper theme and one of five Google Font pairings, pin the current image, adjust dimming, enter a five-digit US ZIP code, select °F/°C or a 24-hour clock, and show or hide Church content and quotes. Font changes preview immediately; closing settings without saving restores the saved pairing. Click **Make it mine** to save. Settings stay in this browser; there are no accounts or cross-device sync.
+Open the bottom-right settings gear. Choose a wallpaper theme and one of five Google Font pairings, pin the current image, adjust dimming, enter a five-digit US ZIP code, select °F/°C or a 24-hour clock, and show or hide Church content and quotes. The custom font menu renders each font name in its own typeface and supports arrows, Home/End, typing, Enter/Space, and Escape. Selecting a pair previews it immediately; closing settings without saving restores the saved pairing. Click **Make it mine** to save. Settings stay in this browser; there are no accounts or cross-device sync.
 
 Photos rotate once per local calendar day. **Next wallpaper** selects another photo; **Keep this photo** pauses rotation. A new theme resumes rotation. Without Unsplash credentials, the bundled landscape remains available, and settings explain the connection status.
 

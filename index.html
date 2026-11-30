@@ -57,8 +57,15 @@
           <p class="field-note" id="wallpaper-status">Checking daily wallpapers…</p>
           <label class="toggle-row" for="keep-photo"><span>Keep the current photo<small>Pause the daily change.</small></span><input type="checkbox" id="keep-photo" name="keepPhoto" /><span class="switch" aria-hidden="true"></span></label>
           <label for="dim">Background dimming <output id="dim-output" for="dim">25%</output></label><input id="dim" name="dim" type="range" min="10" max="65" step="5" value="25" />
-          <label for="font-pair">Font pairing</label>
-          <select id="font-pair" name="fontPair"></select>
+          <label id="font-pair-label" for="font-pair-trigger">Font pairing</label>
+          <div class="font-picker" id="font-picker">
+            <input type="hidden" id="font-pair" name="fontPair" value="inter-newsreader" />
+            <button type="button" class="font-picker-trigger" id="font-pair-trigger" role="combobox" aria-labelledby="font-pair-label font-pair-value" aria-haspopup="listbox" aria-controls="font-pair-options" aria-expanded="false">
+              <span class="pair-preview" id="font-pair-value"></span>
+              <svg class="font-picker-chevron" viewBox="0 0 12 8" fill="none" stroke="currentColor" aria-hidden="true"><path d="m1 1 5 5 5-5" /></svg>
+            </button>
+            <ul class="font-picker-options" id="font-pair-options" role="listbox" aria-labelledby="font-pair-label" hidden></ul>
+          </div>
           <p class="field-note">Preview a pairing, then save your favorite.</p>
         </section>
         <section class="settings-section">

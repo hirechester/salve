@@ -48,7 +48,7 @@ test('themes are alphabetized and all five font pairings preview, cancel and per
   const labels = await page.locator('#theme option').allTextContents();
   expect(labels).toEqual([...labels].sort((a, b) => a.localeCompare(b)));
   for (const label of ['Textures', 'Christmas', 'Fall', 'Winter', 'Spring', 'Summer']) expect(labels).toContain(label);
-  await expect(page.locator('#font-pair option')).toHaveCount(5);
+  await expect(page.locator('#font-pair-options [role=option]')).toHaveCount(5);
   const pairs = [
     ['inter-newsreader', 'Inter', 'Newsreader'],
     ['lato-lora', 'Lato', 'Lora'],
@@ -57,7 +57,11 @@ test('themes are alphabetized and all five font pairings preview, cancel and per
     ['source-sans-crimson', 'Source Sans 3', 'Crimson Pro'],
   ];
   for (const [key, sans, serif] of pairs) {
-    await page.getByLabel('Font pairing').selectOption(key);
+    await page.getByRole('combobox', { name: /Font pairing/ }).click();
+    const option = page.getByRole('option', { name: `${sans} + ${serif}`, exact: true });
+    await expect(option.locator('.pair-sans')).toHaveCSS('font-family', new RegExp(sans));
+    await expect(option.locator('.pair-serif')).toHaveCSS('font-family', new RegExp(serif));
+    await option.click();
     await expect(page.locator('html')).toHaveAttribute('data-font-pair', key);
     await expect(page.locator('body')).toHaveCSS('font-family', new RegExp(sans));
     await expect(page.locator('#quote-text')).toHaveCSS('font-family', new RegExp(serif));
@@ -70,10 +74,62 @@ test('themes are alphabetized and all five font pairings preview, cancel and per
   await page.keyboard.press('Escape');
   await expect(page.locator('html')).toHaveAttribute('data-font-pair', 'inter-newsreader');
   await page.getByRole('button', { name: 'Open settings' }).click();
-  await page.getByLabel('Font pairing').selectOption('source-sans-crimson');
+  await page.getByRole('combobox', { name: /Font pairing/ }).click();
+  await page.getByRole('option', { name: 'Source Sans 3 + Crimson Pro', exact: true }).click();
   await page.getByRole('button', { name: 'Make it mine' }).click();
   await page.reload();
   await expect(page.locator('html')).toHaveAttribute('data-font-pair', 'source-sans-crimson');
+});
+
+test('font menu supports keyboard selection, Escape, Tab and outside clicks', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Open settings' }).click();
+  const picker = page.getByRole('combobox', { name: /Font pairing/ });
+  await picker.focus();
+  await picker.press('ArrowDown');
+  await expect(picker).toHaveAttribute('aria-expanded', 'true');
+  await picker.press('ArrowDown');
+  await picker.press('Enter');
+  await expect(page.locator('html')).toHaveAttribute('data-font-pair', 'lato-lora');
+  await expect(picker).toBeFocused();
+  await picker.press('Space');
+  await expect(page.getByRole('option', { name: 'Lato + Lora', exact: true })).toHaveAttribute('aria-selected', 'true');
+  await picker.press('End');
+  await expect(picker).toHaveAttribute('aria-activedescendant', 'font-option-source-sans-crimson');
+  await picker.press('Escape');
+  await expect(picker).toHaveAttribute('aria-expanded', 'false');
+  await expect(page.locator('#settings-dialog')).toBeVisible();
+  await expect(page.locator('html')).toHaveAttribute('data-font-pair', 'lato-lora');
+  await picker.press('Space');
+  await picker.press('Home');
+  await picker.press('Enter');
+  await expect(page.locator('html')).toHaveAttribute('data-font-pair', 'inter-newsreader');
+  await picker.press('m');
+  await expect(picker).toHaveAttribute('aria-activedescendant', 'font-option-manrope-dm-serif');
+  await picker.press('Escape');
+  await picker.press('Space');
+  await picker.press('Tab');
+  await expect(picker).toHaveAttribute('aria-expanded', 'false');
+  await picker.click();
+  await page.getByRole('heading', { name: 'The view' }).click();
+  await expect(picker).toHaveAttribute('aria-expanded', 'false');
+});
+
+test('font preview menu fits inside mobile settings and opens on the selected pair', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Open settings' }).click();
+  await page.getByRole('combobox', { name: /Font pairing/ }).click();
+  await expect(page.getByRole('listbox', { name: 'Font pairing' })).toBeVisible();
+  const menu = await page.getByRole('listbox', { name: 'Font pairing' }).boundingBox();
+  const dialog = await page.locator('#settings-dialog').boundingBox();
+  expect(menu!.x).toBeGreaterThanOrEqual(dialog!.x);
+  expect(menu!.y).toBeGreaterThanOrEqual(dialog!.y);
+  expect(menu!.x + menu!.width).toBeLessThanOrEqual(dialog!.x + dialog!.width);
+  expect(menu!.y + menu!.height).toBeLessThanOrEqual(dialog!.y + dialog!.height);
+  await page.getByRole('option', { name: 'Manrope + DM Serif Display', exact: true }).click();
+  await expect(page.locator('#font-pair-value .pair-sans')).toHaveCSS('font-family', /Manrope/);
+  await expect(page.locator('#font-pair-value .pair-serif')).toHaveCSS('font-family', /DM Serif Display/);
 });
 
 test('a saved photo that cannot load falls back to the bundled landscape', async ({ page }) => {

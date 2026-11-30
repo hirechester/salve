@@ -1,5 +1,6 @@
 import './style.css';
-import { defaults, fallbackQuote, fontPairs, localDate, normalizeSettings, saintLabel, saintsForDate, themeLabels, type Day, type Photo, type Settings, type Weather } from './shared';
+import { defaults, fallbackQuote, localDate, normalizeSettings, saintLabel, saintsForDate, themeLabels, type Day, type Photo, type Settings, type Weather } from './shared';
+import { createFontPicker } from './font-picker';
 
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
 const input = (id: string) => $<HTMLInputElement>(id);
@@ -19,7 +20,7 @@ let dayGeneration = 0;
 let currentPhoto = storage.get<{ photo: Photo; date: string; theme: string }>('photo');
 const settingsDialog = $<HTMLDialogElement>('settings-dialog');
 for (const [value, label] of Object.entries(themeLabels).sort((a, b) => a[1].localeCompare(b[1]))) select('theme').add(new Option(label, value));
-for (const [value, label] of Object.entries(fontPairs)) select('font-pair').add(new Option(label, value));
+const fontPicker = createFontPicker($('font-picker'));
 const svg = (content: string) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${content}</svg>`;
 const icons = {
   next: svg('<path d="m17 3 4 4-4 4M3 17h3c5 0 7-10 12-10h3M17 21l4-4-4-4M3 7h3c2 0 3 1 4 3M14 14c1 2 2 3 4 3h3"/>'),
@@ -192,7 +193,7 @@ function applySettings() {
 }
 function openSettings() {
   select('theme').value = settings.theme;
-  select('font-pair').value = settings.fontPair;
+  fontPicker.setValue(settings.fontPair);
   input('zip').value = settings.zip;
   select('units').value = settings.units;
   input('hour24').checked = settings.hour24;
@@ -208,6 +209,7 @@ $('open-settings').addEventListener('click', openSettings);
 $('weather').addEventListener('click', () => { openSettings(); input('zip').focus(); });
 $('close-settings').addEventListener('click', () => settingsDialog.close());
 settingsDialog.addEventListener('close', () => {
+  fontPicker.close();
   document.documentElement.style.setProperty('--dim', String(settings.dim / 100));
   document.documentElement.dataset.fontPair = settings.fontPair;
 });
@@ -216,7 +218,7 @@ for (const dialog of [settingsDialog]) dialog.addEventListener('click', e => {
   const rect = dialog.getBoundingClientRect();
   if (e.clientX < rect.left || e.clientX > rect.right || e.clientY < rect.top || e.clientY > rect.bottom) dialog.close();
 });
-select('font-pair').addEventListener('change', () => { document.documentElement.dataset.fontPair = select('font-pair').value; });
+input('font-pair').addEventListener('change', () => { document.documentElement.dataset.fontPair = input('font-pair').value; });
 input('dim').addEventListener('input', () => {
   $('dim-output').textContent = `${input('dim').value}%`;
   document.documentElement.style.setProperty('--dim', String(Number(input('dim').value) / 100));
@@ -224,7 +226,7 @@ input('dim').addEventListener('input', () => {
 $('settings-form').addEventListener('submit', async e => {
   e.preventDefault();
   const save = settingsDialog.querySelector<HTMLButtonElement>('[type=submit]')!;
-  const next = normalizeSettings({ theme: select('theme').value as Settings['theme'], fontPair: select('font-pair').value as Settings['fontPair'], zip: input('zip').value.trim(), units: select('units').value as Settings['units'], hour24: input('hour24').checked, dim: Number(input('dim').value), keepPhoto: input('keep-photo').checked, showCalendar: input('show-calendar').checked, showQuote: input('show-quote').checked });
+  const next = normalizeSettings({ theme: select('theme').value as Settings['theme'], fontPair: input('font-pair').value as Settings['fontPair'], zip: input('zip').value.trim(), units: select('units').value as Settings['units'], hour24: input('hour24').checked, dim: Number(input('dim').value), keepPhoto: input('keep-photo').checked, showCalendar: input('show-calendar').checked, showQuote: input('show-quote').checked });
   save.disabled = true;
   $('settings-error').hidden = true;
   try {
