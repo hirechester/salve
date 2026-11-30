@@ -49,6 +49,6 @@ dialog{overflow-y:auto;overscroll-behavior:contain;border:1px solid #e3e5da;back
 @keyframes setup-attention{0%,100%{box-shadow:0 0 0 3px #e6c17a24,0 4px 18px #0003}50%{box-shadow:0 0 0 7px #e6c17a0d,0 4px 18px #0003,0 0 24px #e6c17a33}}
 @media(prefers-reduced-motion:reduce){.browser-setup-button{animation:none}}
 
-.wordmark-logo{display:block;width:1em;height:1em;flex-shrink:0}.wordmark-text{display:block}
-@supports(height:1cap){.wordmark-logo{width:1cap;height:1cap}}
+.wordmark-logo{display:block;width:1.15em;height:1.15em;flex-shrink:0}.wordmark-text{display:block}
+@supports(height:1cap){.wordmark-logo{width:1.35cap;height:1.35cap}}
 @supports(text-box-trim:trim-both){.wordmark-text{text-box-trim:trim-both;text-box-edge:cap alphabetic}}
