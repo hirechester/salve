@@ -29,3 +29,6 @@ dialog{overflow-y:auto;overscroll-behavior:contain;border:1px solid #e3e5da;back
 
 [data-local-wallpaper] #photo-credit,[data-local-wallpaper] #next-photo,[data-local-wallpaper] #pin-photo,[data-local-wallpaper] .control-divider{display:none}
 .local-wallpaper{padding:16px;border:1px solid #d9ded1;border-radius:10px;background:#ffffff40;margin-bottom:22px}.local-wallpaper h4{font-size:12px;font-weight:600;margin:0 0 7px}.local-wallpaper .field-note{margin:0}.local-image-actions{display:flex;flex-wrap:wrap;gap:8px;margin:13px 0 9px}.local-image-actions button{border:1px solid #b9c5af;background:#fcfcf7;border-radius:7px;padding:9px 12px;font-size:12px;color:#344a3c}.local-image-actions button:hover{background:#e9eee2}.local-image-actions button:disabled{opacity:.5}select:disabled,.toggle-row:has(input:disabled){opacity:.5}
+
+/* Keep the digits centered, with a quieter period beside their baseline. */
+.clock{position:relative;width:max-content;max-width:100%;margin-inline:auto}.clock-period{position:absolute;left:100%;bottom:.9em;margin-left:.45em;font-family:var(--font-sans);font-size:.14em;font-weight:450;letter-spacing:.06em;line-height:1;opacity:.8}

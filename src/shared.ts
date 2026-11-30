@@ -39,8 +39,8 @@ export type SaintDetails = { name: string; feastDay: string; era: string | null;
 export type Day = { date: string; events: Celebration[]; liturgicalDay?: string; saints: string[]; saintsSource: 'live' | 'bundled'; gospel?: Gospel; quote: Quote; calendarAvailable: boolean };
 export type Photo = { downloadLocation?: string; id: string; url: string; author: string; profile: string; link: string; description: string };
 export type Weather = { temperature: number; code: number; isDay: boolean; place: string; units: string };
-export type Settings = { theme: Theme; fontPair: FontPair; zip: string; units: 'fahrenheit' | 'celsius'; hour24: boolean; dim: number; keepPhoto: boolean; showCalendar: boolean; showQuote: boolean };
-export const defaults: Settings = { theme: 'nature', fontPair: 'inter-newsreader', zip: '', units: 'fahrenheit', hour24: false, dim: 25, keepPhoto: false, showCalendar: true, showQuote: true };
+export type Settings = { theme: Theme; fontPair: FontPair; zip: string; units: 'fahrenheit' | 'celsius'; hour24: boolean; showAmPm: boolean; dim: number; keepPhoto: boolean; showCalendar: boolean; showQuote: boolean };
+export const defaults: Settings = { theme: 'nature', fontPair: 'inter-newsreader', zip: '', units: 'fahrenheit', hour24: false, showAmPm: false, dim: 25, keepPhoto: false, showCalendar: true, showQuote: true };
 
 export function localDate(date = new Date()): string {
   return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
@@ -57,6 +57,7 @@ export function normalizeSettings(input: Partial<Settings>): Settings {
     zip: typeof input.zip === 'string' && /^\d{5}$/.test(input.zip) ? input.zip : '',
     units: input.units === 'celsius' ? 'celsius' : 'fahrenheit',
     hour24: input.hour24 === true,
+    showAmPm: input.showAmPm === true,
     dim: typeof input.dim === 'number' && Number.isFinite(input.dim) ? Math.min(65, Math.max(10, input.dim)) : 25,
     keepPhoto: input.keepPhoto === true,
     showCalendar: input.showCalendar !== false,

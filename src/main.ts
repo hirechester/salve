@@ -56,7 +56,10 @@ async function api<T>(url: string, options?: RequestInit): Promise<T> {
 }
 function clock() {
   const now = new Date();
-  $('clock').textContent = new Intl.DateTimeFormat('en-US', { hour: 'numeric', minute: '2-digit', hourCycle: settings.hour24 ? 'h23' : 'h12' }).formatToParts(now).filter(p => p.type !== 'dayPeriod').map(p => p.value).join('').trim();
+  const parts = new Intl.DateTimeFormat('en-US', { hour: 'numeric', minute: '2-digit', hourCycle: settings.hour24 ? 'h23' : 'h12' }).formatToParts(now);
+  $('clock-digits').textContent = parts.filter(p => p.type !== 'dayPeriod').map(p => p.value).join('').trim();
+  $('clock-period').textContent = parts.find(p => p.type === 'dayPeriod')?.value || '';
+  $('clock-period').hidden = settings.hour24 || !settings.showAmPm;
   $('clock').setAttribute('aria-label', now.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', hour12: !settings.hour24 }));
   $('date').textContent = now.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' });
   const date = localDate(now);
@@ -319,6 +322,8 @@ function openSettings() {
   input('zip').value = settings.zip;
   select('units').value = settings.units;
   input('hour24').checked = settings.hour24;
+  input('show-ampm').checked = settings.showAmPm;
+  $('show-ampm-row').hidden = settings.hour24;
   input('dim').value = String(settings.dim);
   $('dim-output').textContent = `${settings.dim}%`;
   input('keep-photo').checked = settings.keepPhoto;
@@ -340,6 +345,7 @@ for (const dialog of [settingsDialog, saintDialog]) dialog.addEventListener('cli
   const rect = dialog.getBoundingClientRect();
   if (e.clientX < rect.left || e.clientX > rect.right || e.clientY < rect.top || e.clientY > rect.bottom) dialog.close();
 });
+input('hour24').addEventListener('change', () => { $('show-ampm-row').hidden = input('hour24').checked; });
 input('font-pair').addEventListener('change', () => { document.documentElement.dataset.fontPair = input('font-pair').value; });
 input('dim').addEventListener('input', () => {
   $('dim-output').textContent = `${input('dim').value}%`;
@@ -348,7 +354,7 @@ input('dim').addEventListener('input', () => {
 $('settings-form').addEventListener('submit', async e => {
   e.preventDefault();
   const save = settingsDialog.querySelector<HTMLButtonElement>('[type=submit]')!;
-  const next = normalizeSettings({ theme: select('theme').value as Settings['theme'], fontPair: input('font-pair').value as Settings['fontPair'], zip: input('zip').value.trim(), units: select('units').value as Settings['units'], hour24: input('hour24').checked, dim: Number(input('dim').value), keepPhoto: input('keep-photo').checked, showCalendar: input('show-calendar').checked, showQuote: input('show-quote').checked });
+  const next = normalizeSettings({ theme: select('theme').value as Settings['theme'], fontPair: input('font-pair').value as Settings['fontPair'], zip: input('zip').value.trim(), units: select('units').value as Settings['units'], hour24: input('hour24').checked, showAmPm: input('show-ampm').checked, dim: Number(input('dim').value), keepPhoto: input('keep-photo').checked, showCalendar: input('show-calendar').checked, showQuote: input('show-quote').checked });
   save.disabled = true;
   $('settings-error').hidden = true;
   try {

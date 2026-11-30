@@ -25,7 +25,7 @@ No account to create. No dashboard to organize. Your preferences stay in your br
 
 A large clock and local date anchor the page, with the details you want close by:
 
-- **Your time.** Choose a 12- or 24-hour clock.
+- **Your time.** Choose a 12- or 24-hour clock, with an optional small AM/PM indicator in 12-hour mode.
 - **Your weather.** See current conditions and temperature for your US ZIP code, with a familiar **City, ST** label such as **Cumming, GA**.
 - **Your view.** A fresh photograph each day, or a favorite you keep for a while.
 - **Your preferences.** Appearance and daily content controls stay tucked into Settings.
