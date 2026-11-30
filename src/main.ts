@@ -110,15 +110,15 @@ async function loadWeather() {
   const generation = ++weatherGeneration;
   if (!settings.zip) { renderWeather(null); return; }
   const { zip, units } = settings;
-  const cached = storage.get<{ zip: string; units: string; data: Weather; time: number }>('weather');
-  const matching = cached?.zip === zip && cached.units === units ? cached : null;
+  const cached = storage.get<{ zip: string; units: string; data: Weather; time: number; version?: number }>('weather');
+  const matching = cached?.version === 2 && cached.zip === zip && cached.units === units ? cached : null;
   renderWeather(matching?.data || null, true);
   if (matching && Date.now() - matching.time < 15 * 60_000) { renderWeather(matching.data); return; }
   try {
-    const data = await api<Weather>(`/api/weather?zip=${zip}&units=${units}`);
+    const data = await api<Weather>(`/api/weather?zip=${zip}&units=${units}&v=2`);
     if (generation !== weatherGeneration) return;
     renderWeather(data);
-    storage.set('weather', { zip, units, data, time: Date.now() });
+    storage.set('weather', { zip, units, data, time: Date.now(), version: 2 });
   } catch {
     if (generation === weatherGeneration) renderWeather(matching?.data || null, true);
   }
@@ -231,8 +231,8 @@ $('settings-form').addEventListener('submit', async e => {
   $('settings-error').hidden = true;
   try {
     if (next.zip && (next.zip !== settings.zip || next.units !== settings.units)) {
-      const data = await api<Weather>(`/api/weather?zip=${next.zip}&units=${next.units}`);
-      storage.set('weather', { zip: next.zip, units: next.units, data, time: Date.now() });
+      const data = await api<Weather>(`/api/weather?zip=${next.zip}&units=${next.units}&v=2`);
+      storage.set('weather', { zip: next.zip, units: next.units, data, time: Date.now(), version: 2 });
     }
     const themeChanged = next.theme !== settings.theme;
     if (themeChanged) { next.keepPhoto = false; photoGeneration++; }

@@ -1,4 +1,5 @@
 import { celebrationsForDate, fallbackQuote, parseSaintNames, saintsForDate, themes, validDate, type Day, type Photo, type Weather } from './shared';
+import { usStateAbbreviations } from './us-states';
 
 class ApiError extends Error {
   constructor(message: string, public status = 502) { super(message); }
@@ -46,15 +47,16 @@ async function dayData(date: string, origin: string, ctx: ExecutionContext): Pro
 }
 async function weatherData(zip: string, units: string, origin: string, ctx: ExecutionContext): Promise<Weather> {
   const place = await cached(`${origin}/_cache/zip/${zip}`, 604800, ctx, async () => {
-    const data = await upstream<{ results?: { name: string; country_code: string; latitude: number; longitude: number; postcodes?: string[] }[] }>(`https://geocoding-api.open-meteo.com/v1/search?name=${zip}&count=10&language=en&format=json&countryCode=US`);
+    const data = await upstream<{ results?: { name: string; admin1?: string; country_code: string; latitude: number; longitude: number; postcodes?: string[] }[] }>(`https://geocoding-api.open-meteo.com/v1/search?name=${zip}&count=10&language=en&format=json&countryCode=US`);
     const found = data.results?.find(r => r.country_code === 'US' && r.postcodes?.includes(zip));
     if (!found) throw new ApiError('That ZIP code wasn’t found. Please check it and try again.', 404);
     return found;
   });
-  return cached(`${origin}/_cache/weather/${zip}/${units}`, 900, ctx, async () => {
+  return cached(`${origin}/_cache/weather/v2/${zip}/${units}`, 900, ctx, async () => {
     const d = await upstream<{ current: { temperature_2m: number; weather_code: number; is_day: number } }>(`https://api.open-meteo.com/v1/forecast?latitude=${place.latitude}&longitude=${place.longitude}&current=temperature_2m,weather_code,is_day&temperature_unit=${units}&timezone=auto`);
     if (!d.current || !Number.isFinite(d.current.temperature_2m)) throw new ApiError('Weather is temporarily unavailable.');
-    return { temperature: Math.round(d.current.temperature_2m), code: d.current.weather_code, isDay: !!d.current.is_day, place: place.name, units };
+    const state = usStateAbbreviations[place.admin1 || ''];
+    return { temperature: Math.round(d.current.temperature_2m), code: d.current.weather_code, isDay: !!d.current.is_day, place: state ? `${place.name}, ${state}` : place.name, units };
   });
 }
 type UnsplashPhoto = { id: string; urls: { regular: string; raw: string }; alt_description: string; user: { name: string; links: { html: string } }; links: { html: string } };
