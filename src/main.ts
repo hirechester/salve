@@ -42,7 +42,7 @@ function toast(message: string) {
   $('toast').textContent = message;
   $('toast').hidden = false;
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => { $('toast').hidden = true; }, 6000);
+  toastTimer = setTimeout(() => { $('toast').hidden = true; }, 3000);
 }
 async function api<T>(url: string, options?: RequestInit): Promise<T> {
   const r = await fetch(url, { ...options, signal: AbortSignal.timeout(15000) });
