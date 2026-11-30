@@ -9,7 +9,7 @@
 
 <p align="center">
   <a href="https://salve.me-9a6.workers.dev/">Open Salve</a> ·
-  <a href="https://salve.me-9a6.workers.dev/downloads/salve-new-tab-v1.0.0.zip">Download for Chrome · v1.0.0</a> ·
+  <a href="https://salve.me-9a6.workers.dev/downloads/salve-new-tab-v1.0.1.zip">Download for Chrome · v1.0.1</a> ·
   <a href="#make-salve-your-new-tab">Installation</a>
 </p>
 
@@ -96,7 +96,7 @@ Weather is optional. Leave the ZIP code blank if you'd rather keep the page even
 
 You can [open Salve directly](https://salve.me-9a6.workers.dev/) in any browser. To have Chrome open it whenever you create a new tab, install the small Salve New Tab extension manually:
 
-1. **[Download Salve New Tab v1.0.0](https://salve.me-9a6.workers.dev/downloads/salve-new-tab-v1.0.0.zip).**
+1. **[Download Salve New Tab v1.0.1](https://salve.me-9a6.workers.dev/downloads/salve-new-tab-v1.0.1.zip).**
 2. **Unzip it** into a folder you will keep on your computer.
 3. Open **`chrome://extensions`** and turn on **Developer mode**.
 4. Click **Load unpacked** and select the extracted folder containing `manifest.json`.
@@ -108,13 +108,13 @@ Keep the extracted folder in place after installation. Removing the extension re
 
 | Download | Use |
 | --- | --- |
-| [**Salve New Tab v1.0.0**](https://salve.me-9a6.workers.dev/downloads/salve-new-tab-v1.0.0.zip) | Version-labeled ZIP for manual installation. |
+| [**Salve New Tab v1.0.1**](https://salve.me-9a6.workers.dev/downloads/salve-new-tab-v1.0.1.zip) | Version-labeled ZIP for manual installation. |
 | [**Latest extension ZIP**](https://salve.me-9a6.workers.dev/salve-new-tab.zip) | A stable link to the extension packaged with the current app. |
 | [**Extension source**](extension/) | Load this folder directly if you've downloaded or cloned the repository. |
 
 The extension simply opens the hosted Salve page. **New Salve features appear automatically** when the website is updated; you don't need to reinstall the extension for each app update.
 
-The extension itself is currently **v1.0.0**. If a future update changes the extension, replace the files in its installed folder and click **Reload** on its card at `chrome://extensions`.
+The extension itself is currently **v1.0.1**. If a future update changes the extension, replace the files in its installed folder and click **Reload** on its card at `chrome://extensions`.
 
 ## Make it yours
 

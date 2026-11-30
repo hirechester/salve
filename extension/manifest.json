@@ -1,7 +1,15 @@
 {
   "manifest_version": 3,
   "name": "Salve New Tab",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "A quieter beginning. Opens your personal Salve page in every new tab.",
-  "chrome_url_overrides": { "newtab": "newtab.html" }
+  "chrome_url_overrides": {
+    "newtab": "newtab.html"
+  },
+  "icons": {
+    "16": "icon.png",
+    "32": "icon.png",
+    "48": "icon.png",
+    "128": "icon.png"
+  }
 }
