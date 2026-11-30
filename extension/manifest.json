@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "Salve New Tab",
-  "version": "1.0.1",
-  "description": "A quieter beginning. Opens your personal Salve page in every new tab.",
+  "version": "1.0.2",
+  "description": "A minimal Catholic new tab with a clock, weather, daily Gospel, liturgical calendar, saints, and optional Unsplash backgrounds.",
   "chrome_url_overrides": {
     "newtab": "newtab.html"
   },
