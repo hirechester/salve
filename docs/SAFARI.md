@@ -4,7 +4,7 @@ The same Salve page works in Chrome and Safari. Both receive the latest features
 
 ## Set it up once
 
-Open Salve in Safari on your Mac and click **Use Salve for new tabs**. The guide includes a **Copy address** button and the setup steps below. **Got it · hide this reminder** hides the page shortcut; the guide remains available under **Salve Settings → At home in Safari**.
+Open Salve in Safari on your Mac and click **Use Salve for new tabs**. The guide includes a **Copy address** button and the setup steps below. **Got it** hides the page shortcut; the guide remains available under **Salve Settings → At home in Safari**.
 
 Safari can open Salve for every new tab using its built-in Homepage option:
 
