@@ -232,7 +232,7 @@ async function loadPhoto(manual = false) {
     storage.set('photo', currentPhoto);
     storage.set('photo-pool', { ...pool, photos: pool.photos.filter(p => p.id !== photo.id) });
     if (manual) { settings.keepPhoto = false; storage.set('settings', settings); renderPin(); }
-    try { await api(`/api/photos/selected?id=${encodeURIComponent(photo.id)}`, { method: 'POST' }); }
+    try { await api(`/api/photos/selected?id=${encodeURIComponent(photo.id)}${photo.downloadLocation ? `&downloadLocation=${encodeURIComponent(photo.downloadLocation)}` : ''}`, { method: 'POST' }); }
     catch { storage.set('pending-selection', photo.id); }
   } catch (error) {
     if (manual) toast(error instanceof Error ? error.message : 'Your current view is staying with you for now.');

@@ -10,7 +10,7 @@ Register a developer application at https://unsplash.com/developers. In **Cloudf
 
 For local development, put `UNSPLASH_ACCESS_KEY=your-access-key` in `.dev.vars` (ignored by Git). Never put the key in frontend code or GitHub. The Worker signs API requests; the browser receives photo URLs and public credits only.
 
-API photos remain hotlinked to Unsplash's image CDN. Each selected background triggers Unsplash's download-event endpoint. Credits link to the photographer and photo with referral parameters. Results are batched and cached; opening the same day's photo does not call the photo API again. See [Unsplash guidelines](https://help.unsplash.com/en/articles/2511245-unsplash-api-guidelines).
+API photos remain hotlinked to Unsplash's image CDN. Each selected background triggers the exact `photo.links.download_location` URL returned by Unsplash, preserving its query parameters. Older saved photos resolve that URL through the photo-details API before tracking. The Worker validates the destination before sending credentials. Credits link to the photographer and photo with referral parameters. Results are batched and cached; opening the same day's photo does not call the photo API again. See [Unsplash guidelines](https://help.unsplash.com/en/articles/2511245-unsplash-api-guidelines).
 
 ## Development and deployment
 

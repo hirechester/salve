@@ -99,13 +99,13 @@ async function weatherData(zip: string, units: string, origin: string, ctx: Exec
     return { temperature: Math.round(d.current.temperature_2m), code: d.current.weather_code, isDay: !!d.current.is_day, place: state ? `${place.name}, ${state}` : place.name, units };
   });
 }
-type UnsplashPhoto = { id: string; urls: { regular: string; raw: string }; alt_description: string; user: { name: string; links: { html: string } }; links: { html: string } };
+type UnsplashPhoto = { id: string; urls: { regular: string; raw: string }; alt_description: string; user: { name: string; links: { html: string } }; links: { html: string; download_location: string } };
 async function photoData(theme: keyof typeof themes, origin: string, env: Env, ctx: ExecutionContext): Promise<Photo[]> {
   if (!env.UNSPLASH_ACCESS_KEY) throw new ApiError('Daily wallpapers will be available once Unsplash is connected. Enjoy the scenic background in the meantime.', 503);
-  return cached(`${origin}/_cache/photos/${theme}`, 21600, ctx, async () => {
+  return cached(`${origin}/_cache/photos/v2/${theme}`, 21600, ctx, async () => {
     const list = await upstream<UnsplashPhoto[]>(`https://api.unsplash.com/photos/random?count=20&orientation=landscape&content_filter=high&query=${encodeURIComponent(themes[theme])}`, { headers: { Authorization: `Client-ID ${env.UNSPLASH_ACCESS_KEY}`, 'Accept-Version': 'v1' } });
     if (!Array.isArray(list) || !list.length) throw new ApiError('No photos were found. Please try another theme.');
-    return list.filter(p => /^https:\/\/images\.unsplash\.com\//.test(p.urls?.regular)).map(p => ({ id: p.id, url: p.urls.regular.replace(/([?&])w=\d+/, '$1w=2560'), author: p.user.name, profile: p.user.links.html, link: p.links.html, description: p.alt_description || 'Scenic wallpaper' }));
+    return list.filter(p => /^https:\/\/images\.unsplash\.com\//.test(p.urls?.regular)).map(p => ({ id: p.id, downloadLocation: p.links.download_location, url: p.urls.regular.replace(/([?&])w=\d+/, '$1w=2560'), author: p.user.name, profile: p.user.links.html, link: p.links.html, description: p.alt_description || 'Scenic wallpaper' }));
   });
 }
 export default {
@@ -119,7 +119,18 @@ export default {
         if (!env.UNSPLASH_ACCESS_KEY) return json({ error: 'Unsplash is not configured' }, 503);
         const id = url.searchParams.get('id') || '';
         if (!/^[A-Za-z0-9_-]{6,40}$/.test(id)) return json({ error: 'Invalid photo' }, 400);
-        const tracked = await fetch(`https://api.unsplash.com/photos/${id}/download`, { headers: { Authorization: `Client-ID ${env.UNSPLASH_ACCESS_KEY}`, 'Accept-Version': 'v1' }, signal: AbortSignal.timeout(8000) });
+        // Older saved photos only contain an ID; recover the provider's URL.
+        let downloadLocation = url.searchParams.get('downloadLocation');
+        if (!downloadLocation) {
+          const photo = await upstream<UnsplashPhoto>(`https://api.unsplash.com/photos/${id}`, { headers: { Authorization: `Client-ID ${env.UNSPLASH_ACCESS_KEY}`, 'Accept-Version': 'v1' } });
+          downloadLocation = photo.links.download_location;
+        }
+        const downloadUrl = new URL(downloadLocation);
+        if (downloadUrl.protocol !== 'https:' || downloadUrl.hostname !== 'api.unsplash.com' || downloadUrl.port || downloadUrl.username || downloadUrl.password || downloadUrl.pathname !== `/photos/${id}/download`) {
+          return json({ error: 'Invalid download location' }, 400);
+        }
+        // Preserve the returned URL's query parameters, including tracking data.
+        const tracked = await fetch(downloadUrl.href, { headers: { Authorization: `Client-ID ${env.UNSPLASH_ACCESS_KEY}`, 'Accept-Version': 'v1' }, signal: AbortSignal.timeout(8000) });
         if (!tracked.ok) throw new ApiError('Could not register the photo selection.');
         await tracked.body?.cancel();
         return json({ ok: true });
