@@ -1,6 +1,7 @@
 import bundledSaintNames from './data/saints.json';
 
 export const themes = {
+  abstract: 'abstract art pattern',
   christmas: 'christmas festive landscape',
   churches: 'catholic church cathedral architecture',
   fall: 'autumn fall foliage landscape',
@@ -14,7 +15,7 @@ export const themes = {
   winter: 'winter snow landscape',
 } as const;
 export const themeLabels: Record<keyof typeof themes, string> = {
-  christmas: 'Christmas', churches: 'Churches & sacred architecture', fall: 'Fall', forests: 'Forests',
+  abstract: 'Abstract', christmas: 'Christmas', churches: 'Churches & sacred architecture', fall: 'Fall', forests: 'Forests',
   nature: 'Mixed nature', mountains: 'Mountains', ocean: 'Ocean', spring: 'Spring', summer: 'Summer', textures: 'Textures', winter: 'Winter',
 };
 export const fontPairs = {

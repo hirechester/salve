@@ -62,7 +62,7 @@ Saint names cover **all 366 days**, including leap day. Portraits and biography 
 
 Find a background that suits the season or your mood. Salve includes **11 wallpaper themes**, alphabetically arranged:
 
-**Christmas · Churches & sacred architecture · Fall · Forests · Mixed nature · Mountains · Ocean · Spring · Summer · Textures · Winter**
+**Abstract · Christmas · Churches & sacred architecture · Fall · Forests · Mixed nature · Mountains · Ocean · Spring · Summer · Textures · Winter**
 
 - **A new view each day.** Photography changes with your local calendar day.
 - **Find another favorite.** Use **Next wallpaper** whenever you'd like a different image.
