@@ -70,6 +70,12 @@ On a Mac with full Xcode, `npm run safari:prepare` creates the native macOS host
 
 See the [README installation guide](../README.md#make-salve-your-new-tab) for browser setup.
 
+## Safari setup and initial wallpaper loading
+
+`src/safari-setup.ts` detects desktop Safari, exposes a setup shortcut and a Settings entry, and opens a labeled native dialog with a copyable origin URL. Clipboard failures select the address for manual copying. Dismissing the shortcut is local to that browser; the Settings guide remains accessible. The site cannot change Safari preferences or detect whether the user applied them.
+
+The pre-paint wallpaper script restores saved local/Unsplash images, or sets the image to `none` and marks the root as pending. On a fresh session, only the first decoded daily image is painted. Missing API configuration, request failures, or a 12-second initial deadline commit the bundled fallback and invalidate pending selections; a late request cannot swap in another photo. Automatic retries are paused for that local day in the current page; a deliberate photo/theme change can still select a new image. Credits stay hidden until a photo is chosen.
+
 ## Local wallpapers
 
 Settings accepts JPG, PNG, WebP and AVIF files up to 15 MB. The browser decodes a still frame, resizes to at most 2560 pixels, and encodes a JPEG under 2,000,000 characters for localStorage (`salve:local-wallpaper`). No file, filename, or metadata is transmitted. Writes must succeed before replacing the current view. The synchronous bootstrap restores the local image before first paint. While active, local images take precedence over cached Unsplash images; selection tracking, status requests, rotation, theme and pin controls are paused. Removing the image restores the prior theme and pin preference. Tabs follow local image changes through storage events. Browser/site storage clearing removes the image.

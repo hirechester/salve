@@ -2,6 +2,7 @@ import './style.css';
 import { defaults, fallbackQuote, gospelForDate, localDate, normalizeSettings, saintInvocation, saintLabel, saintsForDate, themeLabels, type Day, type Photo, type SaintDetails, type Settings, type Weather } from './shared';
 import { createFontPicker } from './font-picker';
 import { prepareLocalWallpaper, readLocalWallpaper, saveLocalWallpaper } from './local-wallpaper';
+import { initializeSafariSetup } from './safari-setup';
 
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
 const input = (id: string) => $<HTMLInputElement>(id);
@@ -20,6 +21,8 @@ let weatherGeneration = 0;
 let dayGeneration = 0;
 let currentPhoto = storage.get<{ photo: Photo; date: string; theme: string }>('photo');
 let localWallpaper = readLocalWallpaper();
+let fallbackDate: string | null = null;
+let initialWallpaperTimer: ReturnType<typeof setTimeout> | undefined;
 const settingsDialog = $<HTMLDialogElement>('settings-dialog');
 const saintDialog = $<HTMLDialogElement>('saint-dialog');
 let saintRequest = 0;
@@ -194,6 +197,19 @@ function creditedLink(text: string, href: string) {
   a.href = url.href; a.target = '_blank'; a.rel = 'noopener noreferrer';
   return a;
 }
+function finishInitialWallpaper() {
+  clearTimeout(initialWallpaperTimer);
+  document.documentElement.removeAttribute('data-wallpaper-pending');
+}
+function initialWallpaperFailed() {
+  if (!document.documentElement.hasAttribute('data-wallpaper-pending') || localWallpaper) return;
+  // Once fallback wins, ignore late automatic requests for this local day.
+  fallbackDate = today;
+  photoGeneration++;
+  $('landscape').style.backgroundImage = "url('/wallpaper.jpg')";
+  $('photo-credit').replaceChildren(document.createTextNode('Photo by '), creditedLink('Luca Bravo', 'https://unsplash.com/@lucabravo'), document.createTextNode(' on '), creditedLink('Unsplash', 'https://unsplash.com/'));
+  finishInitialWallpaper();
+}
 async function displayPhoto(photo: Photo, isCurrent = () => true) {
   const url = new URL(photo.url);
   if (url.protocol !== 'https:' || url.hostname !== 'images.unsplash.com') throw new Error('Invalid photo URL');
@@ -203,6 +219,7 @@ async function displayPhoto(photo: Photo, isCurrent = () => true) {
   if (!isCurrent()) return;
   $('landscape').style.backgroundImage = `url(${JSON.stringify(photo.url)})`;
   $('photo-credit').replaceChildren(document.createTextNode('Photo by '), creditedLink(photo.author, photo.profile), document.createTextNode(' on '), creditedLink('Unsplash', photo.link));
+  finishInitialWallpaper();
 }
 function renderPin() {
   const custom = !!localWallpaper;
@@ -220,6 +237,7 @@ function renderLocalWallpaper() {
   const custom = !!localWallpaper;
   document.documentElement.toggleAttribute('data-local-wallpaper', custom);
   if (localWallpaper) {
+    finishInitialWallpaper();
     $('landscape').style.backgroundImage = `url(${JSON.stringify(localWallpaper)})`;
     $('wallpaper-status').textContent = 'Your own image is active. Remove it to return to daily wallpapers.';
   }
@@ -273,6 +291,7 @@ $('remove-local-image').addEventListener('click', () => {
 });
 async function loadPhoto(manual = false) {
   if (localWallpaper) return;
+  if (!manual && fallbackDate === today) return;
   if (photoBusy) return;
   if (!manual && settings.keepPhoto) return;
   if (!manual && currentPhoto && currentPhoto.date === today && currentPhoto.theme === settings.theme) return;
@@ -303,6 +322,7 @@ async function loadPhoto(manual = false) {
     try { await api(`/api/photos/selected?id=${encodeURIComponent(photo.id)}${photo.downloadLocation ? `&downloadLocation=${encodeURIComponent(photo.downloadLocation)}` : ''}`, { method: 'POST' }); }
     catch { storage.set('pending-selection', photo.id); }
   } catch (error) {
+    initialWallpaperFailed();
     if (manual) toast(error instanceof Error ? error.message : 'Your current view is staying with you for now.');
   } finally {
     photoBusy = false;
@@ -397,12 +417,18 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) { cl
 
 applySettings();
 renderLocalWallpaper();
+initializeSafariSetup(() => { if (settingsDialog.open) settingsDialog.close(); });
+if (document.documentElement.hasAttribute('data-wallpaper-pending')) {
+  initialWallpaperTimer = setTimeout(initialWallpaperFailed, 12000);
+}
 if (!localWallpaper && currentPhoto?.photo) {
   const saved = currentPhoto;
   void displayPhoto(saved.photo, () => !localWallpaper && currentPhoto === saved).catch(() => {
     if (localWallpaper || currentPhoto !== saved) return;
     currentPhoto = null;
-    document.documentElement.style.removeProperty('--wallpaper-image');
+    document.documentElement.style.setProperty('--wallpaper-image', 'none');
+    document.documentElement.setAttribute('data-wallpaper-pending', '');
+    initialWallpaperTimer = setTimeout(initialWallpaperFailed, 12000);
     void loadPhoto();
   });
 }
@@ -413,13 +439,17 @@ async function connectWallpapers() {
     const status = await api<{ wallpapersConfigured: boolean }>('/api/status');
     if (localWallpaper) return;
     wallpaperReady = status.wallpapersConfigured;
+    if (!wallpaperReady) initialWallpaperFailed();
     $('wallpaper-status').textContent = wallpaperReady ? 'Connected to Unsplash. A fresh photo each day.' : 'Daily themes are ready. Connect Unsplash in Cloudflare to enable them; your scenic background works now.';
     const pending = storage.get<string>('pending-selection');
     if (pending && wallpaperReady) {
       try { await api(`/api/photos/selected?id=${encodeURIComponent(pending)}`, { method: 'POST' }); storage.set('pending-selection', null); } catch { /* Retry on the next visit. */ }
     }
     void loadPhoto();
-  } catch { if (!localWallpaper) $('wallpaper-status').textContent = 'Your current background is available. Daily wallpapers will reconnect on your next visit.'; }
+  } catch {
+    initialWallpaperFailed();
+    if (!localWallpaper) $('wallpaper-status').textContent = 'Your current background is available. Daily wallpapers will reconnect on your next visit.';
+  }
 }
 if (!localWallpaper) void connectWallpapers();
 setInterval(clock, 1000);

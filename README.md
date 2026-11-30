@@ -68,7 +68,7 @@ Find a background that suits the season or your mood. Salve includes **11 wallpa
 - **Find another favorite.** Use **Next wallpaper** whenever you'd like a different image.
 - **Stay a little longer.** Choose **Keep this photo** to pause the daily rotation.
 - **Set the mood.** Adjust background dimming so the photograph and text feel right together.
-- **Pick up where you left off.** Refreshing restores your chosen view without flashing a different wallpaper or fading between images.
+- **Pick up where you left off.** Refreshing restores your chosen view without flashing a different wallpaper or fading between images. On a first visit, a quiet plain background waits for your photo, so two different wallpapers don’t appear in succession.
 
 Prefer your own view? **Choose image** in Settings saves a photo only in this browser. It stays fixed across refreshes and new days, with daily rotation paused until you remove it. Replace or remove it at any time. Local images are never uploaded or sent to Unsplash; clearing site data removes them.
 
@@ -117,7 +117,9 @@ Keep the extracted folder in place after installation. Removing the extension re
 
 ### Safari on Mac
 
-Safari can open Salve in every new tab using its built-in Homepage option:
+Safari can open Salve in every new tab using its built-in Homepage option. On your Mac, click **Use Salve for new tabs** on the page for a guided setup with a **Copy address** button. You can reopen the guide from Salve’s Settings.
+
+To set it up manually:
 
 1. Open **Safari → Settings → General**.
 2. Set **Homepage** to **https://salve.me-9a6.workers.dev/**.
