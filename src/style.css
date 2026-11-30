@@ -52,3 +52,10 @@ dialog{overflow-y:auto;overscroll-behavior:contain;border:1px solid #e3e5da;back
 .wordmark-logo{display:block;width:1.15em;height:1.15em;flex-shrink:0}.wordmark-text{display:block}
 @supports(height:1cap){.wordmark-logo{width:1.35cap;height:1.35cap}}
 @supports(text-box-trim:trim-both){.wordmark-text{text-box-trim:trim-both;text-box-edge:cap alphabetic}}
+
+/* Keep the save action visible while settings scroll. */
+.settings-dialog{padding:0;overflow:hidden}
+#settings-form{display:flex;flex-direction:column;max-height:calc(100svh - 40px)}
+.settings-scroll{min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:32px;scrollbar-width:thin;scrollbar-color:#b4bfad transparent}
+.settings-footer{flex-shrink:0;padding:16px 32px 24px;background:var(--paper);border-top:1px solid #dfe3d7}
+@media(max-width:700px){#settings-form{max-height:calc(100svh - 24px)}.settings-scroll{padding:26px}.settings-footer{padding:16px 26px 22px}}
