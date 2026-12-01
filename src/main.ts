@@ -83,7 +83,7 @@ function renderDay() {
   $('daily-quote').hidden = !settings.showQuote;
   const quote = day?.quote || fallbackQuote(today);
   $('quote-text').textContent = `“${quote.text}”`;
-  $('quote-source').textContent = quote.attribution;
+  $('quote-source').textContent = quote.attribution.replace(/ · Douay-Rheims$/, '');
   const liturgicalDay = day?.liturgicalDay || primary?.season || '';
   $('celebration-name').textContent = liturgicalDay;
   $('celebration-name').hidden = !liturgicalDay;

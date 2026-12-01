@@ -102,7 +102,7 @@ const scripture = [
 export function fallbackQuote(date: string): Quote {
   const day = Math.floor(new Date(`${date}T12:00:00Z`).valueOf() / 86400000);
   const [text, reference] = scripture[((day % scripture.length) + scripture.length) % scripture.length];
-  return { text, attribution: `${reference} · Douay-Rheims`, url: `https://www.biblegateway.com/passage/?search=${encodeURIComponent(reference)}&version=DRA` };
+  return { text, attribution: reference, url: `https://www.biblegateway.com/passage/?search=${encodeURIComponent(reference)}&version=DRA` };
 }
 type LitcalEvent = { event_key?: string; name: string; year: number; month: number; day: number; grade: number; grade_lcl?: string; color?: string[]; liturgical_season?: string; liturgical_season_lcl?: string; is_vigil_mass?: boolean };
 export function liturgicalDayForDate(events: LitcalEvent[], date: string): string {
