@@ -20,8 +20,6 @@
       }
     }
     const settings = JSON.parse(localStorage.getItem('salve:settings') || 'null');
-    const fontPairs = ['inter-newsreader', 'lato-lora', 'manrope-dm-serif', 'dm-sans-libre', 'source-sans-crimson', 'playfair-lato', 'cormorant-inter', 'bodoni-dm-sans', 'fraunces-manrope', 'eb-garamond-source-sans'];
-    if (fontPairs.includes(settings?.fontPair)) document.documentElement.dataset.fontPair = settings.fontPair;
     if (typeof settings?.dim === 'number' && Number.isFinite(settings.dim)) {
       document.documentElement.style.setProperty('--dim', String(Math.min(65, Math.max(10, settings.dim)) / 100));
     }
@@ -35,4 +33,36 @@
   preload.as = 'image';
   preload.href = image;
   document.head.append(preload);
+})();
+
+// Prioritize the saved pairing without delaying page rendering or hiding the UI.
+(() => {
+  const pairs = {
+    'inter-newsreader': ['inter-latin', 'newsreader-latin'],
+    'lato-lora': ['lato-300-latin', 'lato-400-latin', 'lora-400-700-latin'],
+    'manrope-dm-serif': ['manrope-200-800-latin', 'dmserifdisplay-400-latin'],
+    'dm-sans-libre': ['dmsans-100-1000-latin', 'librebaskerville-400-latin'],
+    'source-sans-crimson': ['sourcesans3-200-900-latin', 'crimsonpro-200-900-latin'],
+    'playfair-lato': ['playfairdisplay-400-900-latin', 'lato-300-latin', 'lato-400-latin'],
+    'cormorant-inter': ['cormorantgaramond-300-700-latin', 'inter-latin'],
+    'bodoni-dm-sans': ['bodonimoda-400-900-latin', 'dmsans-100-1000-latin'],
+    'fraunces-manrope': ['fraunces-100-900-latin', 'manrope-200-800-latin'],
+    'eb-garamond-source-sans': ['ebgaramond-400-800-latin', 'sourcesans3-200-900-latin'],
+  };
+  let pair = 'inter-newsreader';
+  try {
+    const saved = JSON.parse(localStorage.getItem('salve:settings') || 'null');
+    if (Object.hasOwn(pairs, saved?.fontPair)) pair = saved.fontPair;
+  } catch { /* Default pairing when storage is unavailable. */ }
+  const root = document.documentElement;
+  root.dataset.fontPair = pair;
+  for (const file of pairs[pair]) {
+    const link = document.createElement('link');
+    link.rel = 'preload';
+    link.as = 'font';
+    link.type = 'font/woff2';
+    link.crossOrigin = 'anonymous';
+    link.href = `/fonts/${file}.woff2`;
+    document.head.append(link);
+  }
 })();

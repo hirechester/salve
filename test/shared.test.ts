@@ -53,9 +53,9 @@ test('saint API data must match the requested local day and contain usable names
   assert.deepEqual(parseSaintNames({ date: '12-01', saints: 'invalid' }, '2026-12-01'), []);
 });
 test('new wallpaper themes and font preferences survive normalization; old settings keep the default pairing', () => {
-  for (const theme of ['textures', 'christmas', 'fall', 'winter', 'spring', 'summer'] as const) assert.equal(normalizeSettings({ theme }).theme, theme);
+  for (const theme of ['abstract', 'textures', 'christmas', 'fall', 'winter', 'spring', 'summer'] as const) assert.equal(normalizeSettings({ theme }).theme, theme);
   for (const fontPair of Object.keys(fontPairs) as (keyof typeof fontPairs)[]) assert.equal(normalizeSettings({ fontPair }).fontPair, fontPair);
   assert.equal(normalizeSettings({}).fontPair, 'inter-newsreader');
   assert.equal(normalizeSettings({ fontPair: '__proto__' as 'inter-newsreader' }).fontPair, 'inter-newsreader');
-  assert.equal(Object.keys(themeLabels).length, 11);
+  assert.equal(themeLabels.abstract, 'Abstract');
 });
