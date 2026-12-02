@@ -59,3 +59,5 @@ dialog{overflow-y:auto;overscroll-behavior:contain;border:1px solid #e3e5da;back
 .settings-scroll{min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:32px;scrollbar-width:thin;scrollbar-color:#b4bfad transparent}
 .settings-footer{flex-shrink:0;padding:16px 32px 24px;background:var(--paper);border-top:1px solid #dfe3d7}
 @media(max-width:700px){#settings-form{max-height:calc(100svh - 24px)}.settings-scroll{padding:26px}.settings-footer{padding:16px 26px 22px}}
+
+.daily-quote[data-quote-kind=scripture] blockquote{font-family:var(--font-sans)}
