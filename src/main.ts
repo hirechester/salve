@@ -82,7 +82,6 @@ function renderDay() {
   $('day-unavailable').hidden = !settings.showCalendar || day?.calendarAvailable !== false;
   $('daily-quote').hidden = !settings.showQuote;
   const quote = day?.quote || fallbackQuote(today);
-  $('daily-quote').dataset.quoteKind = quote.url.startsWith('https://www.biblegateway.com/passage/') ? 'scripture' : 'saint';
   $('quote-text').textContent = `“${quote.text}”`;
   $('quote-source').textContent = quote.attribution.replace(/ · Douay-Rheims$/, '');
   const liturgicalDay = day?.liturgicalDay || primary?.season || '';
