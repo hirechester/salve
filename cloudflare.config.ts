@@ -10,7 +10,7 @@ export default defineConfig({
     workersDev: true,
     domains: ['salve.page'],
     assets: { runWorkerFirst: ['/api/*'] },
-    env: { ASSETS: bindings.assets(), UNSPLASH_ACCESS_KEY: bindings.secret() },
+    env: { ASSETS: bindings.assets(), UNSPLASH_ACCESS_KEY: bindings.secret(), PHOTO_RATE_LIMIT: bindings.rateLimit({ namespace: '1937451', simple: { limit: 6, period: 60 } }) },
     observability: { enabled: true, redactQueryString: true, traces: { enabled: true } },
   },
 });

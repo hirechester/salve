@@ -108,6 +108,13 @@ async function photoData(theme: keyof typeof themes, origin: string, env: Env, c
     return list.filter(p => /^https:\/\/images\.unsplash\.com\//.test(p.urls?.regular)).map(p => ({ id: p.id, downloadLocation: p.links.download_location, url: p.urls.regular.replace(/([?&])w=\d+/, '$1w=2560'), author: p.user.name, profile: p.user.links.html, link: p.links.html, description: p.alt_description || 'Scenic wallpaper' }));
   });
 }
+async function limitPhotoRequests(request: Request, env: Env): Promise<Response | null> {
+  const { success } = await env.PHOTO_RATE_LIMIT.limit({ key: request.headers.get('CF-Connecting-IP') || 'unknown' });
+  if (success) return null;
+  const response = json({ error: 'Please wait a minute before choosing another wallpaper.' }, 429);
+  response.headers.set('Retry-After', '60');
+  return response;
+}
 export default {
   async fetch(request, env, ctx): Promise<Response> {
     const url = new URL(request.url);
@@ -119,6 +126,8 @@ export default {
         if (!env.UNSPLASH_ACCESS_KEY) return json({ error: 'Unsplash is not configured' }, 503);
         const id = url.searchParams.get('id') || '';
         if (!/^[A-Za-z0-9_-]{6,40}$/.test(id)) return json({ error: 'Invalid photo' }, 400);
+        const limited = await limitPhotoRequests(request, env);
+        if (limited) return limited;
         // Older saved photos only contain an ID; recover the provider's URL.
         let downloadLocation = url.searchParams.get('downloadLocation');
         if (!downloadLocation) {
@@ -157,6 +166,8 @@ export default {
       if (url.pathname === '/api/photos') {
         const theme = url.searchParams.get('theme') || 'nature';
         if (!Object.hasOwn(themes, theme)) return json({ error: 'Unknown wallpaper theme.' }, 400);
+        const limited = await limitPhotoRequests(request, env);
+        if (limited) return limited;
         return json({ photos: await photoData(theme as keyof typeof themes, url.origin, env, ctx) }, 200, 3600);
       }
       return json({ error: 'Not found' }, 404);

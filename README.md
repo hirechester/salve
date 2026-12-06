@@ -65,7 +65,7 @@ Find a background that suits the season or your mood. Salve includes **11 wallpa
 **Abstract · Christmas · Churches & sacred architecture · Fall · Forests · Mixed nature · Mountains · Ocean · Spring · Summer · Textures · Winter**
 
 - **A new view each day.** Photography changes with your local calendar day.
-- **Find another favorite.** Use **Next wallpaper** whenever you'd like a different image.
+- **Find another favorite.** Use **Next wallpaper** for a different image. Shuffle and theme changes share a 30-second pause.
 - **Stay a little longer.** Choose **Keep this photo** to pause the daily rotation.
 - **Set the mood.** Adjust background dimming so the photograph and text feel right together.
 - **Pick up where you left off.** Refreshing restores your chosen view without flashing a different wallpaper or fading between images. On a first visit, a quiet plain background waits for your photo, so two different wallpapers don’t appear in succession.

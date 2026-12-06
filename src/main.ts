@@ -17,6 +17,33 @@ let today = localDate();
 let day: Day | null = null;
 let wallpaperReady = false;
 let photoBusy = false;
+const photoCooldownMs = 30_000;
+let photoCooldownUntil = 0;
+let photoCooldownTimer: ReturnType<typeof setTimeout> | undefined;
+function photoCooldownSeconds() {
+  const saved = storage.get<number>('photo-cooldown');
+  if (typeof saved === 'number' && Number.isFinite(saved) && saved <= Date.now() + 60_000) photoCooldownUntil = Math.max(photoCooldownUntil, saved);
+  return Math.max(0, Math.ceil((photoCooldownUntil - Date.now()) / 1000));
+}
+function renderPhotoCooldown() {
+  clearTimeout(photoCooldownTimer);
+  const seconds = photoCooldownSeconds();
+  const message = seconds ? `Another wallpaper in ${seconds}s.` : 'Shuffle and theme changes share a 30-second pause.';
+  $<HTMLButtonElement>('next-photo').disabled = photoBusy || seconds > 0;
+  $('next-photo').title = seconds ? `Next wallpaper in ${seconds}s` : 'Next wallpaper';
+  $('next-photo').setAttribute('aria-label', $('next-photo').title);
+  select('theme').disabled = !!localWallpaper || photoBusy || seconds > 0;
+  $('wallpaper-cooldown').textContent = localWallpaper ? '' : message;
+  if (seconds) photoCooldownTimer = setTimeout(() => {
+    renderPhotoCooldown();
+    if (!photoCooldownSeconds()) void loadPhoto();
+  }, 1000);
+}
+function startPhotoCooldown() {
+  photoCooldownUntil = Date.now() + photoCooldownMs;
+  storage.set('photo-cooldown', photoCooldownUntil);
+  renderPhotoCooldown();
+}
 let photoGeneration = 0;
 let weatherGeneration = 0;
 let dayGeneration = 0;
@@ -55,6 +82,11 @@ function toast(message: string) {
 async function api<T>(url: string, options?: RequestInit): Promise<T> {
   const r = await fetch(url, { ...options, signal: AbortSignal.timeout(15000) });
   const data = await r.json();
+  if (r.status === 429 && url.startsWith('/api/photos')) {
+    photoCooldownUntil = Date.now() + 60_000;
+    storage.set('photo-cooldown', photoCooldownUntil);
+    renderPhotoCooldown();
+  }
   if (!r.ok) throw new Error(data.error || 'Please try again in a moment.');
   return data as T;
 }
@@ -228,7 +260,7 @@ function renderPin() {
   $('pin-photo').hidden = custom;
   document.querySelector<HTMLElement>('.control-divider')!.hidden = custom;
   $('photo-credit').hidden = custom;
-  select('theme').disabled = custom;
+  renderPhotoCooldown();
   input('keep-photo').disabled = custom;
   $('pin-photo').setAttribute('aria-pressed', String(settings.keepPhoto));
   $('pin-photo').setAttribute('aria-label', settings.keepPhoto ? 'Resume daily wallpapers' : 'Keep this photo');
@@ -291,6 +323,14 @@ $('remove-local-image').addEventListener('click', () => {
   }
 });
 async function loadPhoto(manual = false) {
+  // Serialize selection across tabs before checking and reserving the cooldown.
+  if (navigator.locks) {
+    await navigator.locks.request('salve:wallpaper', { ifAvailable: true }, async lock => {
+      if (lock) await selectPhoto(manual);
+    });
+  } else await selectPhoto(manual);
+}
+async function selectPhoto(manual: boolean) {
   if (localWallpaper) return;
   if (!manual && fallbackDate === today) return;
   if (photoBusy) return;
@@ -300,9 +340,14 @@ async function loadPhoto(manual = false) {
     if (manual) toast('Connect Unsplash in Cloudflare to explore daily wallpapers.');
     return;
   }
+  if (photoCooldownSeconds()) {
+    renderPhotoCooldown();
+    if (manual) toast(`Please wait ${photoCooldownSeconds()}s before choosing another wallpaper.`);
+    return;
+  }
   const generation = ++photoGeneration;
   photoBusy = true;
-  $<HTMLButtonElement>('next-photo').disabled = true;
+  startPhotoCooldown();
   const theme = settings.theme;
   try {
     let pool = storage.get<{ theme: string; photos: Photo[]; time: number }>('photo-pool');
@@ -327,7 +372,7 @@ async function loadPhoto(manual = false) {
     if (manual) toast(error instanceof Error ? error.message : 'Your current view is staying with you for now.');
   } finally {
     photoBusy = false;
-    $<HTMLButtonElement>('next-photo').disabled = false;
+    renderPhotoCooldown();
     if (theme !== settings.theme) void loadPhoto();
   }
 }
@@ -379,10 +424,17 @@ $('settings-form').addEventListener('submit', async e => {
   save.disabled = true;
   $('settings-error').hidden = true;
   try {
+    const checkThemeChange = () => {
+      if (!localWallpaper && next.theme !== settings.theme && (photoBusy || photoCooldownSeconds())) {
+        throw new Error(photoBusy ? 'Your wallpaper is still loading. Please wait a moment.' : `Please wait ${photoCooldownSeconds()}s before changing the wallpaper theme.`);
+      }
+    };
+    checkThemeChange();
     if (next.zip && (next.zip !== settings.zip || next.units !== settings.units)) {
       const data = await api<Weather>(`/api/weather?zip=${next.zip}&units=${next.units}&v=2`);
       storage.set('weather', { zip: next.zip, units: next.units, data, time: Date.now(), version: 2 });
     }
+    checkThemeChange();
     const themeChanged = next.theme !== settings.theme;
     if (themeChanged) { next.keepPhoto = false; photoGeneration++; }
     settings = next;
@@ -406,6 +458,7 @@ $('pin-photo').addEventListener('click', () => {
   if (!settings.keepPhoto) void loadPhoto();
 });
 window.addEventListener('storage', e => {
+  if (e.key === 'salve:photo-cooldown' || e.key === null) renderPhotoCooldown();
   if (e.key === 'salve:local-wallpaper' || e.key === null) {
     localWallpaper = readLocalWallpaper();
     photoGeneration++;

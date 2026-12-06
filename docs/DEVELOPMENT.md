@@ -12,6 +12,8 @@ For local development, put `UNSPLASH_ACCESS_KEY=your-access-key` in `.dev.vars` 
 
 API photos remain hotlinked to Unsplash's image CDN. Each selected background triggers the exact `photo.links.download_location` URL returned by Unsplash, preserving its query parameters. Older saved photos resolve that URL through the photo-details API before tracking. The Worker validates the destination before sending credentials. Credits link to the photographer and photo with referral parameters. Results are batched and cached; opening the same day's photo does not call the photo API again. See [Unsplash guidelines](https://help.unsplash.com/en/articles/2511245-unsplash-api-guidelines).
 
+Shuffle and theme changes share a 30-second cooldown, reserved before selection begins and persisted in browser storage across refreshes and tabs. Web Locks serialize selections across tabs when available. Controls show the remaining wait; other settings and local uploads remain available. Initial/daily selections also reserve the cooldown so opening tabs cannot bypass it. The Worker applies a shared `PHOTO_RATE_LIMIT` binding to photo-list and selection-tracking endpoints: six requests per IP per minute, with HTTP 429 and `Retry-After: 60`. The browser honors that response with a one-minute pause. Cloudflare's limiter is approximate and local to each edge location; this reduces individual bursts rather than imposing a strict global Unsplash quota. IP addresses are used only as limiter keys, not stored in application data.
+
 ## Development and deployment
 
 Node.js 24 and Python 3 (for packaging the extension ZIP) are required.
