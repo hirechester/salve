@@ -112,9 +112,9 @@ Replace Chrome’s New Tab page with a customizable Catholic daily start page co
 Salve’s new-tab document embeds https://salve.page/ in an iframe. Access is limited to this one origin so the embedded site can use its normal first-party storage partition and share the user’s Salve preferences and locally saved wallpaper with a direct visit to salve.page. The extension does not inject content scripts, read other websites, access browsing history, or enumerate tabs. The new-tab override is required for its single purpose.
 ```
 
-### Remote code declaration
+### Hosted content explanation
 
-Select **Yes** and explain the hosted iframe. Do not claim that all application code is packaged locally.
+The dashboard used for this submission does not show a separate remote-code declaration field. Older documentation describes such a field; do not treat its absence as a submission blocker. Include the hosted-iframe explanation in **Test instructions** so reviewers can assess the full functionality. If a dashboard version does present a remote-code question, disclose the hosted page truthfully using the explanation below. Do not claim that all application code is packaged locally.
 
 ```text
 The packaged newtab.js creates a cross-origin iframe for https://salve.page/. The iframe loads the hosted Salve HTML, CSS, and JavaScript that provide the visible new-tab experience. Remote code runs only in that website’s frame, isolated from extension APIs by the same-origin boundary. The wrapper exposes no chrome.* API bridge, content scripts, message handlers, or privileged execution path. The extension page itself executes only packaged newtab.js, with script-src 'self' and frame-src restricted to https://salve.page. Salve’s full functionality is available without login at https://salve.page/ and is described in the listing and privacy policy. Website updates maintain the same disclosed single purpose. This design preserves Chrome’s new-tab address-bar focus.
@@ -135,10 +135,12 @@ Review the current dashboard’s category definitions before certifying them. Th
 
 ## Reviewer instructions
 
+Paste these into the dashboard’s **Test instructions** section. They include the hosted-content disclosure even when the Privacy tab does not expose a separate remote-code field.
+
 ```text
 No login, payment, subscription, API key, or special reviewer account is required. Install the extension and open a new tab. Chrome may ask you to keep the new-tab change; choose Keep it.
 
-The packaged wrapper displays https://salve.page/ in a cross-origin frame with no extension API bridge. Time, date, the daily liturgical heading, Gospel link, saint invocation, daily quote, and wallpaper are visible on the new-tab page. Internet access is required. Upstream outages may cause built-in content or a fallback wallpaper to appear.
+The packaged new-tab wrapper displays the hosted HTML, CSS, and JavaScript at https://salve.page/ in a cross-origin iframe. That website frame is isolated from extension APIs, and the wrapper exposes no privileged message bridge. Time, date, the daily liturgical heading, Gospel link, saint invocation, daily quote, and wallpaper are visible on the new-tab page. Internet access is required. Upstream outages may cause built-in content or a fallback wallpaper to appear.
 
 Open the bottom-right Settings button to inspect wallpaper themes, font pairings, dimming, clock format, temperature units, and optional content controls. Enter a US ZIP code such as 10001 and save with Make it mine to enable weather. A custom image is optional and remains only in browser storage. The next-wallpaper control has a 30-second cooldown.
 
@@ -154,7 +156,7 @@ The release kit at `public/downloads/salve-chrome-web-store-v1.1.0.zip` contains
 1. Finish the publisher profile, verify the public contact email, and complete trader verification.
 2. In **Items → New item**, upload the extension ZIP (not the release-kit ZIP or Safari source kit). `manifest.json` must be at the ZIP root.
 3. Paste the listing fields, upload the store icon/screenshots, and supply website, support, and privacy links.
-4. Complete privacy/permissions/remote-code disclosures using the notes above.
+4. Complete privacy and permission disclosures, and add the reviewer instructions under **Test instructions**, including the hosted-iframe explanation. Answer any remote-code field if the dashboard provides one.
 5. Review the distribution countries and publication controls. Keep pricing free. Save the completed draft and resolve dashboard validation errors.
 6. Submit for Google’s review when the publisher is ready. The local release kit and hosted deployment do not submit or publish the store listing.
 7. After approval, record the actual extension ID and store URL, then update the website and README installation guides to link to that listing. Preserve manual downloads for existing users.
