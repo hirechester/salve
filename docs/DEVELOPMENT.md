@@ -77,6 +77,8 @@ For the Chrome Web Store release, see [the submission guide](CHROME-WEB-STORE.md
 
 ## Hosting and local data
 
+Cloudflare Web Analytics injection is disabled for the `salve.page` site. The site CSP also permits only same-origin scripts and connections. Keep automatic analytics injection disabled so the hosted behavior matches the public privacy policy; adding analytics later requires reviewing that policy and the store disclosures. This zone-level setting is separate from the Worker's operational logs and traces, which remain enabled with query-string redaction.
+
 The `salve` Worker serves `salve.page` through a Cloudflare Custom Domain, declared in `cloudflare.config.ts` and attached in the Cloudflare account. Its original `https://salve.me-9a6.workers.dev/` address remains available for existing installs and local data. Browser storage is scoped by origin: settings and uploaded images at the old address are not automatically transferred to salve.page. The Chrome wrapper must be updated to v1.1.0 to use the new address and preserve address-bar focus. Safari Homepage users set their Homepage to `https://salve.page/`.
 
 ## Browser setup guides and initial wallpaper loading
