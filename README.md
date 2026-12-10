@@ -155,6 +155,8 @@ Open the bottom-right Settings icon to choose your wallpaper theme, font pairing
 
 Preferences are saved in this browser, with no account or cross-device sync. Photos, weather, and daily reading details use online sources; built-in saint names and Scripture help keep daily content available when a source is temporarily unavailable.
 
+Salve is free and provided by **Ardens Technologies, LLC**. Read the [privacy policy](https://salve.page/privacy) for how optional weather, online sources, and local storage work. For support or privacy questions, contact [help@ardens.app](mailto:help@ardens.app).
+
 ## With thanks
 
 - [Unsplash](https://unsplash.com/) and its photographers for the views.

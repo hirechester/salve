@@ -8,6 +8,9 @@
     "build": "node scripts/package-extension.mjs && cf build",
     "safari:prepare": "bash scripts/prepare-safari.sh",
     "deploy": "cf deploy",
+    "cws:status": "node --use-system-ca --use-env-proxy scripts/chrome-web-store.mjs status",
+    "cws:upload": "node --use-system-ca --use-env-proxy scripts/chrome-web-store.mjs upload",
+    "cws:submit": "node --use-system-ca --use-env-proxy scripts/chrome-web-store.mjs submit",
     "typecheck": "cf workers types && tsc --noEmit && tsc --noEmit -p tsconfig.worker.json",
     "test": "node --import tsx --test test/*.test.ts",
     "test:browser": "playwright test"

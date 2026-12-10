@@ -65,12 +65,15 @@ The shared WebExtension source lives in `extension/`. Chrome embeds `https://sal
 | --- | --- |
 | `public/salve-new-tab.zip` and `public/downloads/salve-new-tab-v<version>.zip` | Chrome's unpacked extension files at the ZIP root. |
 | `public/salve-safari.zip` and `public/downloads/salve-safari-v<version>.zip` | The identical shared files inside `extension/`, plus the Safari guide and Mac helper. |
+| `public/downloads/salve-chrome-web-store-v<version>.zip` | Upload kit containing the Chrome ZIP, submission copy, privacy policy, store icon, and screenshots from `docs/store-assets/`. |
 
 All ZIPs are generated, Git-ignored, and published with the Worker. The version comes from `extension/manifest.json`; bump it when the shared wrapper changes and update the README's versioned download links for both browsers. Website-only changes do not require a wrapper version bump. The manifest grants only `https://salve.page/*` host access. Chrome uses that permission to give the embedded page its normal first-party storage partition, sharing settings with a direct visit to salve.page. No content scripts, browsing-history access, or broad host permissions are requested. The site CSP allows framing only by `chrome-extension:` ancestors; web pages cannot embed it.
 
 On a Mac with full Xcode, `npm run safari:prepare` creates the native macOS host project using Apple's packager, falling back to the older converter tool name. It references the shared extension resources so later source changes appear in subsequent native builds. An optional output path can be passed after `--`. The default output `build/safari/` is ignored. Existing output is never overwritten; open the existing project for later builds, or choose a new destination. Native app building and signing occur on macOS, not in this Linux deployment environment. This repository publishes a source kit, not a signed `.app` or iOS installer.
 
 See the [README installation guide](../README.md#make-salve-your-new-tab) for browser setup.
+
+For the Chrome Web Store release, see [the submission guide](CHROME-WEB-STORE.md) for copy-ready listing text, reviewer instructions, host-permission and hosted-frame disclosures, artwork requirements, and publisher setup. The public privacy policy is served from `public/privacy.html` at `https://salve.page/privacy` and linked from Settings. The wrapper remains v1.1.0 for website-only and listing changes.
 
 ## Hosting and local data
 

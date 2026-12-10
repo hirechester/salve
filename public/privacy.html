@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="How Salve handles your preferences, optional weather location, wallpapers, and service requests.">
+    <meta name="theme-color" content="#20322e">
+    <title>Privacy · Salve</title>
+    <link rel="canonical" href="https://salve.page/privacy">
+    <link rel="icon" href="/favicon.ico">
+    <style>
+      *{box-sizing:border-box}html{background:#f7f6ee;color:#273d30;font-family:system-ui,sans-serif;line-height:1.75}body{max-width:760px;margin:auto;padding:40px 24px 72px}a{color:#455d39;text-underline-offset:3px}header{border-bottom:1px solid #d8ddce;padding-bottom:24px;margin-bottom:32px}.brand{display:inline-flex;align-items:center;gap:12px;text-decoration:none;font-size:24px;font-weight:600;letter-spacing:-.04em}.brand img{border-radius:4px}h1,h2{font-family:Georgia,serif;font-weight:400;line-height:1.25}h1{font-size:44px;letter-spacing:-.035em;margin:28px 0 12px}h2{font-size:26px;margin:32px 0 12px}p,li{font-size:15px}li+li{margin-top:12px}.meta,footer{color:#65745f;font-size:13px}footer{border-top:1px solid #d8ddce;margin-top:36px;padding-top:20px}code{font-size:.9em;overflow-wrap:anywhere}:focus-visible{outline:2px solid #455d39;outline-offset:4px}
+    </style>
+  </head>
+  <body>
+    <header>
+      <a class="brand" href="/"><img src="/favicon.png" width="36" height="36" alt="">Salve</a>
+      <h1>Privacy, with room to breathe.</h1>
+      <p class="meta">Salve privacy policy · Effective December 9, 2026</p>
+      <p>Salve is a free new-tab experience provided by Ardens Technologies, LLC. This policy covers <a href="https://salve.page/">salve.page</a>, the Salve New Tab Chrome extension, and Salve’s optional Safari wrapper, including the legacy salve.me-9a6.workers.dev site.</p>
+    </header>
+    <main>
+      <h2>Your preferences stay in your browser</h2>
+      <p>Salve does not require an account. Appearance settings, your optional US ZIP code, cached daily content, and wallpaper preferences are stored in your browser’s local storage. They are not synced to an Ardens account or between devices.</p>
+      <p>If you choose your own wallpaper, Salve processes and saves the image locally in your browser. The image, filename, and its metadata are not uploaded to Ardens, Cloudflare, Unsplash, or any other service.</p>
+
+      <h2>Information used to provide Salve</h2>
+      <ul>
+        <li><strong>Optional weather location.</strong> When you enter a US ZIP code, your browser sends that ZIP code and temperature-unit preference to Salve’s service. The service sends the ZIP code to Open-Meteo’s geocoding service and the resulting coordinates to Open-Meteo’s weather service. This is used to display the weather you requested. Salve does not request your device’s precise location or browser geolocation permission.</li>
+        <li><strong>Daily photography.</strong> Your wallpaper theme and selected Unsplash photo identifiers are sent to Salve’s service to retrieve photos and register photo selections with Unsplash, as required by its API. Loading a photo from Unsplash’s image service also sends normal web-request information, such as your IP address, to Unsplash.</li>
+        <li><strong>Calendar, readings, and saints.</strong> Your browser sends the requested calendar date to Salve’s service. The service retrieves public information from LitCal, Daily Saints, and the Catholic Readings API. A saint portrait, when available, loads directly from Daily Saints on GitHub Pages and sends normal web-request information to that host. Opening Gospel, biography, credit, or other external links visits the linked service under its own privacy policy.</li>
+        <li><strong>Service operation and security.</strong> Cloudflare hosts Salve and processes normal request information, including IP addresses, request paths, timestamps, and browser/request metadata, to deliver the service, enforce rate limits, and diagnose errors. Salve’s Worker is configured to redact query strings from its logs and traces. Application error messages record the endpoint and error status rather than ZIP codes or uploaded images. Cloudflare may process additional request information under its own policies.</li>
+      </ul>
+      <p>Salve uses self-hosted font files. It does not include advertising or third-party analytics scripts, read your browsing history, or access the contents of your other tabs. The Chrome extension requests access only to <code>https://salve.page/*</code> to display Salve and preserve its site storage in the embedded new-tab experience.</p>
+
+      <h2>How information is used and shared</h2>
+      <p>Information is used to provide the features you choose, secure the service, and resolve technical problems. We do not sell personal data, use it for advertising, or build advertising profiles. Information is shared with the service providers described above only as needed for those features and operations, or when legally required. We do not receive your locally stored wallpaper image or use your settings to infer a religious-belief profile.</p>
+      <p>Salve’s use of information received through Chrome complies with the <a href="https://developer.chrome.com/docs/webstore/program-policies/user-data/">Chrome Web Store User Data Policy</a>, including its Limited Use requirements.</p>
+      <p>Provider policies: <a href="https://www.cloudflare.com/privacypolicy/">Cloudflare</a>, <a href="https://open-meteo.com/en/terms">Open-Meteo</a>, <a href="https://unsplash.com/privacy">Unsplash</a>, and <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">GitHub</a>.</p>
+
+      <h2>Storage, retention, and your choices</h2>
+      <p>Local preferences and uploaded wallpapers remain until you replace or remove them, clear Salve’s site data, or your browser removes that data. Remove your custom image in Settings. Clear the ZIP-code field and save to stop optional weather requests. Removing the extension restores Chrome’s usual new-tab behavior; it may leave salve.page site data in your browser, which you can clear separately. Data saved at the legacy workers.dev address is separate and must be cleared at that origin.</p>
+      <p>The service caches shared public responses to reduce upstream requests: ZIP lookups for up to seven days, weather for 15 minutes, photo metadata for six hours, and daily calendar and saint information for up to one day. These caches are not individual user accounts or browsing histories. Browser caches may last longer. Operational logs and traces follow the retention periods configured by Cloudflare for the account’s plan; Salve does not maintain a separate user database. Service providers apply their own retention policies to information they receive.</p>
+
+      <h2>Questions and updates</h2>
+      <p>For privacy questions or requests, contact <a href="mailto:help@ardens.app">help@ardens.app</a>. Because your preferences and uploaded images stay on your device, we cannot retrieve them or delete them remotely.</p>
+      <p>We will publish changes to this policy here and update the effective date. Material changes to how Salve handles information will also be disclosed in the product when appropriate.</p>
+    </main>
+    <footer>Ardens Technologies, LLC · <a href="/">Return to Salve</a> · <a href="mailto:help@ardens.app">Contact support</a></footer>
+  </body>
+</html>
