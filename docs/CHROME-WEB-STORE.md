@@ -53,6 +53,7 @@ References: [service-account setup](https://developer.chrome.com/docs/webstore/s
 | Suggested category | Lifestyle, if available in the dashboard |
 | Price | Free; no account or purchase required |
 | Website | https://salve.page/ |
+| Official URL | https://salve.page/ (domain verified through Google Search Console) |
 | Support URL | https://github.com/hirechester/salve/issues |
 | Public contact email | help@ardens.app |
 | Privacy policy URL | https://salve.page/privacy |
@@ -125,12 +126,12 @@ Google’s [Manifest V3 additional requirements](https://developer.chrome.com/do
 
 Review the current dashboard’s category definitions before certifying them. The privacy answers must cover the hosted page as well as the small extension wrapper.
 
-- **Location:** disclose the optional US ZIP code, derived weather coordinates, and normal IP information processed by hosting/image providers. ZIP and temperature units are sent to Salve; the weather service receives the ZIP/coordinates through the Worker. No precise device location permission is requested.
-- **User activity:** disclose wallpaper theme and photo-selection requests if the dashboard includes preference/selection interactions in this category. These requests provide the requested wallpaper and Unsplash selection tracking; Salve does not use them for analytics or advertising.
+- **Location:** select this category for the optional US ZIP code, derived weather coordinates, and normal IP information processed by hosting/image providers. ZIP and temperature units are sent to Salve; the weather service receives the ZIP/coordinates through the Worker. No precise device location permission is requested.
+- **User activity:** select this category for wallpaper theme and photo-selection requests. The dashboard includes clicks in this category; selecting a photo registers that selection with Unsplash. These requests provide the requested wallpaper and Unsplash selection tracking; Salve does not use them for general click analytics, cross-site monitoring, or advertising.
 - **Local data:** preferences, cached content, and a user-selected wallpaper stay in browser storage. The local wallpaper, filename, and metadata are never sent to the service. If the dashboard asks about data handled on-device, include these uses; do not describe local images as remotely collected website content.
 - **Operational data:** Cloudflare processes request information for hosting, security, rate limiting, logs, and traces. Query-string redaction is enabled. Do not certify that no data is processed merely because Salve has no accounts or analytics scripts.
-- Salve does not request or collect names, email addresses, passwords, payment details, health data, browsing history, or other tabs’ contents during normal use. A user who emails support voluntarily supplies that email’s contents outside the extension workflow.
-- The current implementation uses data only for the disclosed user-facing functionality and necessary operation/security, does not sell user data, and does not use it for advertising, creditworthiness, or lending. Review the dashboard’s three Limited Use certifications against the public policy before checking them.
+- Leave personally identifying information, health information, financial/payment information, authentication information, personal communications, web history, and website content unchecked for the current implementation. Salve does not request or collect names, email addresses, passwords, payment details, health data, browsing history, or other tabs’ contents during normal use. A user who emails support voluntarily supplies that email’s contents outside the extension workflow. A local wallpaper is not transmitted as remotely collected website content.
+- Check all three required Limited Use certifications: the current implementation uses data only for the disclosed user-facing functionality and necessary operation/security, does not sell user data, does not transfer it outside the approved use cases, and does not use it for unrelated purposes, creditworthiness, or lending.
 
 ## Reviewer instructions
 
@@ -148,7 +149,7 @@ Source: https://github.com/hirechester/salve
 
 ## Artwork and final submission
 
-The release kit at `public/downloads/salve-chrome-web-store-v1.1.0.zip` contains the extension ZIP, this submission guide, a copy of the privacy policy, a 128×128 PNG store icon, and 1280×800 PNG screenshots of the actual Salve interface. Extract the kit first; upload its inner extension ZIP. Upload the icon and at least one screenshot; use the new-tab screenshot first and the settings screenshot second. The existing README screenshots have different dimensions and should not be uploaded as store screenshots. Optional 440×280 promotional and 1400×560 marquee artwork can be added later; neither is required to submit.
+The release kit at `public/downloads/salve-chrome-web-store-v1.1.0.zip` contains the extension ZIP, this submission guide, a copy of the privacy policy, a 128×128 PNG store icon, 1280×800 PNG screenshots of the actual Salve interface, and a 440×280 small promo tile. Extract the kit first; upload its inner extension ZIP. Upload the icon and at least one screenshot; use the new-tab screenshot first and the settings screenshot second. Upload `artwork/small-promo-440x280.png` in the small promo field; the image is also available separately at `https://salve.page/downloads/salve-small-promo-440x280.png`. The existing README screenshots have different dimensions and should not be uploaded as store screenshots. A 1400×560 marquee image and promotional video can be added later.
 
 1. Finish the publisher profile, verify the public contact email, and complete trader verification.
 2. In **Items → New item**, upload the extension ZIP (not the release-kit ZIP or Safari source kit). `manifest.json` must be at the ZIP root.
