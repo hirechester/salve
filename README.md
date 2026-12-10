@@ -11,7 +11,8 @@
   <a href="https://salve.page/">Open Salve</a> ·
   <a href="https://salve.page/downloads/salve-new-tab-v1.1.0.zip">Download for Chrome · v1.1.0</a> ·
   <a href="#safari-on-mac">Safari setup</a> ·
-  <a href="#make-salve-your-new-tab">Installation</a>
+  <a href="#make-salve-your-new-tab">Installation</a> ·
+  <a href="https://salve.page/support">Support</a>
 </p>
 
 Inspired by the calm of old Leoh and Momentum, Salve gives your browser a place to pause. Open a tab to a beautiful view, see where you are in the Church year, and carry a small reminder of prayer into the rest of your day.
@@ -60,7 +61,7 @@ Saint names cover **all 366 days**, including leap day. Portraits and biography 
 
 ## Choose the view
 
-Find a background that suits the season or your mood. Salve includes **11 wallpaper themes**, alphabetically arranged:
+Find a background that suits the season or your mood. Salve includes **12 wallpaper themes**, alphabetically arranged:
 
 **Abstract · Christmas · Churches & sacred architecture · Fall · Forests · Mixed nature · Mountains · Ocean · Spring · Summer · Textures · Winter**
 
@@ -115,7 +116,7 @@ To install manually:
 4. Click **Load unpacked** and select the extracted folder containing `manifest.json`.
 5. Open a new tab. If Chrome asks whether to keep the change, choose **Keep it**.
 
-Keep the extracted folder in place after installation. Removing the extension restores Chrome's standard new-tab page. There is no Chrome Web Store listing to install from.
+Keep the extracted folder in place after installation. Removing the extension restores Chrome's standard new-tab page. The Chrome Web Store release is being prepared; manual installation is available now.
 
 ### Safari on Mac
 
@@ -155,7 +156,7 @@ Open the bottom-right Settings icon to choose your wallpaper theme, font pairing
 
 Preferences are saved in this browser, with no account or cross-device sync. Photos, weather, and daily reading details use online sources; built-in saint names and Scripture help keep daily content available when a source is temporarily unavailable.
 
-Salve is free and provided by **Ardens Technologies, LLC**. Read the [privacy policy](https://salve.page/privacy) for how optional weather, online sources, and local storage work. For support or privacy questions, contact [help@ardens.app](mailto:help@ardens.app).
+Salve is free and provided by **Ardens Technologies, LLC**. Read the [privacy policy](https://salve.page/privacy) for how optional weather, online sources, and local storage work. Visit [Salve Support](https://salve.page/support) for help, or contact [help@ardens.app](mailto:help@ardens.app) for support or privacy questions.
 
 ## With thanks
 

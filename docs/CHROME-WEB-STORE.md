@@ -54,7 +54,7 @@ References: [service-account setup](https://developer.chrome.com/docs/webstore/s
 | Price | Free; no account or purchase required |
 | Website | https://salve.page/ |
 | Official URL | https://salve.page/ (domain verified through Google Search Console) |
-| Support URL | https://github.com/hirechester/salve/issues |
+| Support URL | https://salve.page/support |
 | Public contact email | help@ardens.app |
 | Privacy policy URL | https://salve.page/privacy |
 

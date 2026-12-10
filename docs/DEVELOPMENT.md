@@ -75,6 +75,8 @@ See the [README installation guide](../README.md#make-salve-your-new-tab) for br
 
 For the Chrome Web Store release, see [the submission guide](CHROME-WEB-STORE.md) for copy-ready listing text, reviewer instructions, host-permission and hosted-frame disclosures, artwork requirements, and publisher setup. The public privacy policy is served from `public/privacy.html` at `https://salve.page/privacy` and linked from Settings. The wrapper remains v1.1.0 for website-only and listing changes.
 
+Use `https://salve.page/support` as the store Support URL. It is a public static page from `public/support.html`, with no login or JavaScript requirement, linking to `help@ardens.app` and common help topics. The page remains reachable independently of the source repository’s visibility or GitHub Issues settings. The README and app Settings link to it.
+
 ## Hosting and local data
 
 Cloudflare Web Analytics injection is disabled for the `salve.page` site. The site CSP also permits only same-origin scripts and connections. Keep automatic analytics injection disabled so the hosted behavior matches the public privacy policy; adding analytics later requires reviewing that policy and the store disclosures. This zone-level setting is separate from the Worker's operational logs and traces, which remain enabled with query-string redaction.

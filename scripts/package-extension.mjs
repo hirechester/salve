@@ -46,6 +46,7 @@ if store_assets.exists() and any(store_assets.iterdir()):
 Publisher: Ardens Technologies, LLC
 Public contact: help@ardens.app
 Website: https://salve.page/
+Support: https://salve.page/support
 Privacy policy: https://salve.page/privacy
 
 The first store item must be created in the dashboard. A linked service account can automate later releases.
