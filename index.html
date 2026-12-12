@@ -173,27 +173,19 @@
       <div class="dialog-heading"><div><p class="eyebrow">YOUR NEW CHROME TAB</p><h2 id="chrome-setup-title">A quieter beginning, every tab.</h2></div><button type="button" class="close-button" id="close-chrome-setup" aria-label="Close Chrome setup">×</button></div>
       <div class="browser-setup-layout">
         <div class="browser-setup-instructions">
-          <p class="setup-intro">Add the Salve extension once, then open a fresh view with every new tab.</p>
+          <p class="setup-intro">Add Salve from the Chrome Web Store, then open a fresh view with every new tab.</p>
           <ol class="browser-setup-steps">
-            <li>Choose <strong>Download extension ZIP</strong>.</li>
-            <li><strong>Unzip it</strong> into a folder you’ll keep on your computer.</li>
-            <li>Open <strong>chrome://extensions</strong> in Chrome’s address bar.</li>
-            <li>Turn on <strong>Developer mode</strong> in the upper right.</li>
-            <li>Click <strong>Load unpacked</strong> and select the extracted folder. <span>Choose the folder containing manifest.json.</span></li>
+            <li>Open <strong>Salve New Tab</strong> in the Chrome Web Store using the button.</li>
+            <li>Choose <strong>Add to Chrome</strong>, then confirm <strong>Add extension</strong>.</li>
             <li>Open a new tab. If Chrome asks, choose <strong>Keep it</strong>.</li>
           </ol>
-          <label for="chrome-extensions-url">Chrome’s extensions page</label>
-          <div class="browser-copy-row"><input type="text" id="chrome-extensions-url" readonly spellcheck="false" /><button type="button" class="setup-guide-button" id="copy-chrome-extensions">Copy address</button></div>
-          <p class="field-note browser-copy-status" id="chrome-copy-status" role="status" aria-live="polite"></p>
-          <details class="chrome-footer-help"><summary>See a gray bar at the bottom?</summary><p>Right-click Chrome’s footer and choose <strong>Hide footer on New Tab page</strong>. Your address bar will still be ready for typing.</p></details>
         </div>
-        <section class="chrome-download-card" aria-labelledby="chrome-download-title">
+        <section class="chrome-install-card" aria-labelledby="chrome-install-title">
           <img src="/chrome.svg" width="64" height="64" alt="" aria-hidden="true" />
-          <h3 id="chrome-download-title">Salve for Chrome</h3>
-          <p class="chrome-extension-version" id="chrome-extension-version"></p>
+          <h3 id="chrome-install-title">Salve for Chrome</h3>
           <p>Your clock, weather, daily Gospel, and a saint to remember—with a view that feels like you.</p>
-          <a class="chrome-download-link" id="chrome-extension-download" href="/salve-new-tab.zip" download>Download extension ZIP</a>
-          <p class="field-note">Keep the extracted folder in place after installation. You can remove the extension anytime in Chrome’s extensions page.</p>
+          <a class="chrome-install-link" id="chrome-web-store-link" href="https://chromewebstore.google.com/detail/salve-new-tab/hpehdhkninjdcphbbiakhhhkahihblcf" target="_blank" rel="noopener noreferrer" aria-label="Open Salve New Tab in the Chrome Web Store">Add to Chrome</a>
+          <p class="field-note">Free to install. Chrome handles installation and updates automatically.</p>
         </section>
       </div>
       <div class="browser-setup-actions"><button type="button" class="save-button" id="chrome-setup-done">Got it</button></div>

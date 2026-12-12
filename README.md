@@ -9,7 +9,7 @@
 
 <p align="center">
   <a href="https://salve.page/">Open Salve</a> ·
-  <a href="https://salve.page/downloads/salve-new-tab-v1.1.0.zip">Download for Chrome · v1.1.0</a> ·
+  <a href="https://chromewebstore.google.com/detail/salve-new-tab/hpehdhkninjdcphbbiakhhhkahihblcf">Add to Chrome</a> ·
   <a href="#safari-on-mac">Safari setup</a> ·
   <a href="#make-salve-your-new-tab">Installation</a> ·
   <a href="https://salve.page/support">Support</a>
@@ -106,17 +106,13 @@ Salve uses one hosted page for **Chrome and Safari on Mac**, so new features arr
 
 ### Chrome
 
-Open Salve in Chrome and choose **Use Salve for new tabs** for a guided installation with the current ZIP download. The guide is also available in Settings; its page reminder stays hidden when you’re already using the extension.
+1. Open **[Salve New Tab in the Chrome Web Store](https://chromewebstore.google.com/detail/salve-new-tab/hpehdhkninjdcphbbiakhhhkahihblcf)**.
+2. Click **Add to Chrome**, then confirm **Add extension**.
+3. Open a new tab. If Chrome asks whether to keep the change, choose **Keep it**.
 
-To install manually:
+Salve is free to install, and Chrome handles extension updates automatically. Removing the extension restores Chrome’s standard new-tab page.
 
-1. **[Download Salve New Tab v1.1.0](https://salve.page/downloads/salve-new-tab-v1.1.0.zip).**
-2. **Unzip it** into a folder you will keep on your computer.
-3. Open **`chrome://extensions`** and turn on **Developer mode**.
-4. Click **Load unpacked** and select the extracted folder containing `manifest.json`.
-5. Open a new tab. If Chrome asks whether to keep the change, choose **Keep it**.
-
-Keep the extracted folder in place after installation. Removing the extension restores Chrome's standard new-tab page. The Chrome Web Store release is being prepared; manual installation is available now.
+You can also open Salve in Chrome and choose **Use Salve for new tabs** for the store installation guide. The same guide is available in Settings; its page reminder stays hidden when you’re already using the extension.
 
 ### Safari on Mac
 
@@ -133,20 +129,13 @@ That is all you need for everyday use—no extension or App Store installation. 
 
 Prefer an extension? The [Safari source kit](https://salve.page/salve-safari.zip) includes our shared extension and a Mac packaging helper. See the [Safari guide](docs/SAFARI.md) for temporary loading and Xcode packaging. The kit is source, not a signed Mac installer.
 
-### Downloads and updates
-
-| Download | Use |
-| --- | --- |
-| [**Salve New Tab v1.1.0**](https://salve.page/downloads/salve-new-tab-v1.1.0.zip) | Version-labeled ZIP for manual installation. |
-| [**Latest Chrome extension ZIP**](https://salve.page/salve-new-tab.zip) | A stable link to the extension packaged with the current app. |
-| [**Safari source kit v1.1.0**](https://salve.page/downloads/salve-safari-v1.1.0.zip) | Shared extension source, a Mac packaging helper, and Safari instructions. |
-| [**Extension source**](extension/) | Load this folder directly if you've downloaded or cloned the repository. |
+### Updates
 
 The Chrome extension displays the hosted Salve page inside its new-tab page, keeping Chrome’s address bar ready for typing. **New Salve features appear automatically** when the website is updated; you don't need to reinstall the extension for each app update.
 
 Moving from the original workers.dev address? Your saved preferences and local images remain at that address. Choose your preferences and image once at **salve.page**.
 
-Both extension packages use the shared wrapper version **v1.1.0**. Safari Homepage users need no downloads. For wrapper updates, Chrome users replace the installed files and click **Reload** at `chrome://extensions`; Safari extension users follow the [Safari update instructions](docs/SAFARI.md#keeping-both-browsers-current).
+Chrome Web Store installs receive extension updates through Chrome. Safari Homepage users need no downloads; users of the optional Safari extension follow the [Safari update instructions](docs/SAFARI.md#keeping-both-browsers-current).
 
 ## Make it yours
 

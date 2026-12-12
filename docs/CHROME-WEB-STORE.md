@@ -1,6 +1,6 @@
 # Publishing Salve on the Chrome Web Store
 
-Copy-ready listing and review details for the existing **Salve New Tab v1.1.0** package. The Chrome Web Store submission is separate from deploying the hosted Salve app. Do not replace manual installation links with a store URL until the listing is approved and its real URL is known.
+Copy-ready listing and review details for the existing **Salve New Tab v1.1.0** package. Salve is published at [its Chrome Web Store listing](https://chromewebstore.google.com/detail/salve-new-tab/hpehdhkninjdcphbbiakhhhkahihblcf), item ID `hpehdhkninjdcphbbiakhhhkahihblcf`. User-facing Chrome installation in the README and app uses this verified listing, without manual ZIP or Load unpacked instructions. Store submissions are separate from deploying the hosted Salve app.
 
 ## Publisher setup
 
@@ -24,7 +24,7 @@ For this publisher, the linked service account is `salve-chrome-web-store@droid-
 | --- | --- |
 | Secret `CWS_SERVICE_ACCOUNT_JSON` | The complete service-account JSON key, entered only in the environment’s secret settings. |
 | Variable `CWS_PUBLISHER_ID` | `247f380c-1306-449c-bb15-dbc3b3d7532d` |
-| Variable `CWS_EXTENSION_ID` | The item ID assigned after the first dashboard upload. |
+| Variable `CWS_EXTENSION_ID` | `hpehdhkninjdcphbbiakhhhkahihblcf` |
 
 These must be available to runtime commands, not only to environment setup. Alternatively, local maintainers may point `GOOGLE_APPLICATION_CREDENTIALS` to a private JSON key file outside the repository. After the first item exists:
 
@@ -159,6 +159,6 @@ The release kit at `public/downloads/salve-chrome-web-store-v1.1.0.zip` contains
 4. Complete privacy and permission disclosures, and add the reviewer instructions under **Test instructions**, including the hosted-iframe explanation. Answer any remote-code field if the dashboard provides one.
 5. Review the distribution countries and publication controls. Keep pricing free. Save the completed draft and resolve dashboard validation errors.
 6. Submit for Google’s review when the publisher is ready. The local release kit and hosted deployment do not submit or publish the store listing.
-7. After approval, record the actual extension ID and store URL, then update the website and README installation guides to link to that listing. Preserve manual downloads for existing users.
+7. Keep the verified public store URL in the website and README installation guides. Use the existing item ID for updates; Chrome packages remain maintainer release artifacts rather than a user-facing manual installation path.
 
 Google references: [privacy fields](https://developer.chrome.com/docs/webstore/cws-dashboard-privacy), [image requirements](https://developer.chrome.com/docs/webstore/images), and [user-data FAQ](https://developer.chrome.com/docs/webstore/program-policies/user-data-faq).

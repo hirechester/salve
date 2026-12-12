@@ -67,7 +67,7 @@ The shared WebExtension source lives in `extension/`. Chrome embeds `https://sal
 | `public/salve-safari.zip` and `public/downloads/salve-safari-v<version>.zip` | The identical shared files inside `extension/`, plus the Safari guide and Mac helper. |
 | `public/downloads/salve-chrome-web-store-v<version>.zip` | Upload kit containing the Chrome ZIP, submission copy, privacy policy, store icon, and screenshots from `docs/store-assets/`. |
 
-All ZIPs are generated, Git-ignored, and published with the Worker. The version comes from `extension/manifest.json`; bump it when the shared wrapper changes and update the README's versioned download links for both browsers. Website-only changes do not require a wrapper version bump. The manifest grants only `https://salve.page/*` host access. Chrome uses that permission to give the embedded page its normal first-party storage partition, sharing settings with a direct visit to salve.page. No content scripts, browsing-history access, or broad host permissions are requested. The site CSP allows framing only by `chrome-extension:` ancestors; web pages cannot embed it.
+All ZIPs are generated, Git-ignored, and published with the Worker for store releases and development. Public Chrome installation uses the [published Chrome Web Store listing](https://chromewebstore.google.com/detail/salve-new-tab/hpehdhkninjdcphbbiakhhhkahihblcf), not a ZIP download. The version comes from `extension/manifest.json`; bump it only when the shared wrapper changes and update versioned artifact references in the release documentation. Website-only changes do not require a wrapper version bump. The manifest grants only `https://salve.page/*` host access. Chrome uses that permission to give the embedded page its normal first-party storage partition, sharing settings with a direct visit to salve.page. No content scripts, browsing-history access, or broad host permissions are requested. The site CSP allows framing only by `chrome-extension:` ancestors; web pages cannot embed it.
 
 On a Mac with full Xcode, `npm run safari:prepare` creates the native macOS host project using Apple's packager, falling back to the older converter tool name. It references the shared extension resources so later source changes appear in subsequent native builds. An optional output path can be passed after `--`. The default output `build/safari/` is ignored. Existing output is never overwritten; open the existing project for later builds, or choose a new destination. Native app building and signing occur on macOS, not in this Linux deployment environment. This repository publishes a source kit, not a signed `.app` or iOS installer.
 
@@ -85,7 +85,7 @@ The `salve` Worker serves `salve.page` through a Cloudflare Custom Domain, decla
 
 ## Browser setup guides and initial wallpaper loading
 
-`src/chrome-setup.ts` detects desktop Chrome and opens the manual installation guide. The download path and version label come from the shared extension manifest. The reminder is hidden in the Chrome extension frame and after a local dismissal; the guide remains accessible in Settings. The `chrome://extensions` address can be copied; a normal webpage cannot open that internal page directly.
+`src/chrome-setup.ts` detects desktop Chrome and opens the Chrome Web Store installation guide. Its **Add to Chrome** link in `index.html` opens the verified public listing in a new tab. The reminder is hidden in the Chrome extension frame and after a local dismissal; the guide remains accessible in Settings. The guide and README do not offer manual ZIP installation, Developer mode, or Load unpacked.
 
 `src/safari-setup.ts` detects desktop Safari, exposes a setup shortcut and a Settings entry, and opens a labeled native dialog with the copyable canonical Salve URL. Clipboard failures select the address for manual copying. Dismissing the shortcut is local to that browser; the Settings guide remains accessible. The site cannot change Safari preferences or detect whether the user applied them.
 
@@ -108,11 +108,11 @@ Settings accepts JPG, PNG, WebP and AVIF files up to 15 MB. The browser decodes 
 No geolocation permission is needed. Weather requests transmit the chosen ZIP to the Worker and Open-Meteo; API wallpapers load images from Unsplash. Worker logs and traces are enabled. The hosted page is public, while settings and photo choices stay in each browser. No personal information is embedded in the page.
 
 
-## Optional Chrome Web Store distribution
+## Chrome Web Store distribution
 
 Publishing uses a Chrome Web Store developer account with a one-time registration fee and two-step verification. Upload the generated Chrome ZIP, complete the listing assets and single-purpose/privacy declarations, and submit it for review. A public privacy page and a justification for the salve.page host permission should be prepared before submitting. The current implementation displays the hosted site in a cross-origin iframe, isolated from extension APIs. Google’s Manifest V3 policy permits that context, provided reviewers can determine the full functionality and user-data handling. Describe the hosted app and its network services explicitly; do not describe this as a fully offline extension.
 
-Registration, payment, and submission are separate from normal Worker deployment. No Web Store account or listing has been created by this repository’s build scripts. Once a store listing is published, add its verified URL to the setup guide so users can install through the store.
+The public listing is [Salve New Tab](https://chromewebstore.google.com/detail/salve-new-tab/hpehdhkninjdcphbbiakhhhkahihblcf), item ID `hpehdhkninjdcphbbiakhhhkahihblcf`. The README and app setup guide use that listing for Chrome installation. Registration, payment, and store submissions remain separate from normal Worker deployment; the build scripts generate packages without submitting them to the store.
 
 References: [Registration](https://developer.chrome.com/docs/webstore/register), [Publishing](https://developer.chrome.com/docs/webstore/publish), [Manifest V3 requirements](https://developer.chrome.com/docs/webstore/program-policies/mv3-requirements).
 
