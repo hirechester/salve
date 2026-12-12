@@ -55,15 +55,17 @@ The initial deployment used the connected Cloudflare API because this environmen
 
 ## Browser support and extension packaging
 
-Maintain the hosted page for current Chrome and Safari on Mac. Safari can use its Homepage setting to open the same URL for every new tab, without an extension. Preferences and custom wallpapers are origin-local and do not sync between browsers. See the [Safari guide](SAFARI.md).
+Maintain the hosted page for current Chrome and Safari on Mac, plus the Edge preview for Windows validation. Safari can use its Homepage setting to open the same URL for every new tab, without an extension. Preferences and custom wallpapers are origin-local and do not sync between browsers. See the [Safari guide](SAFARI.md) and [Edge Windows/publishing guide](EDGE.md).
 
 The shared WebExtension source lives in `extension/`. Chrome embeds `https://salve.page/` in the extension new-tab document to preserve Chrome’s default omnibox focus; the Safari branch redirects directly to the same URL. Website updates do not require an extension reinstall. For a self-hosted copy, update the destination in `extension/newtab.js`, its fallback link in `extension/newtab.html`, the manifest’s host permissions and frame CSP, the Safari setup address, and the canonical link in `index.html`.
 
-`npm run build` packages both browsers using `scripts/package-extension.mjs`:
+`npm run build` packages Chrome, Edge, and the Safari source kit using `scripts/package-extension.mjs`:
 
 | Artifact | Contents |
 | --- | --- |
 | `public/salve-new-tab.zip` and `public/downloads/salve-new-tab-v<version>.zip` | Chrome's unpacked extension files at the ZIP root. |
+| `public/salve-edge.zip` and `public/downloads/salve-edge-v<version>.zip` | The identical shared Chromium wrapper, named separately for Edge testing and Partner Center uploads. |
+| `public/downloads/salve-edge-release-v<version>.zip` | Edge ZIP, Windows test/submission guide, privacy-policy copy, listing logo, screenshots, and small promo tile. |
 | `public/salve-safari.zip` and `public/downloads/salve-safari-v<version>.zip` | The identical shared files inside `extension/`, plus the Safari guide and Mac helper. |
 | `public/downloads/salve-chrome-web-store-v<version>.zip` | Upload kit containing the Chrome ZIP, submission copy, privacy policy, store icon, and screenshots from `docs/store-assets/`. |
 
@@ -76,6 +78,8 @@ See the [README installation guide](../README.md#make-salve-your-new-tab) for br
 For the Chrome Web Store release, see [the submission guide](CHROME-WEB-STORE.md) for copy-ready listing text, reviewer instructions, host-permission and hosted-frame disclosures, artwork requirements, and publisher setup. The public privacy policy is served from `public/privacy.html` at `https://salve.page/privacy` and linked from Settings. The wrapper remains v1.1.0 for website-only and listing changes.
 
 Use `https://salve.page/support` as the store Support URL. It is a public static page from `public/support.html`, with no login or JavaScript requirement, linking to `help@ardens.app` and common help topics. The page remains reachable independently of the source repository’s visibility or GitHub Issues settings. The README and app Settings link to it.
+
+The Edge ZIP is byte-identical to the Chrome wrapper because no Edge-specific source changes are needed for this preview. The site’s `chrome-extension:` framing rule also covers Edge. Desktop Edge is intentionally excluded from the Chrome-only installation guide in `src/chrome-setup.ts`; do not direct Edge users to a nonexistent Microsoft store listing. Complete the Windows checklist and Microsoft certification before adding an Edge store install flow. No native Windows compiler is needed.
 
 ## Hosting and local data
 

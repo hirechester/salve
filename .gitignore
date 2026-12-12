@@ -11,6 +11,9 @@ test-results/
 playwright-report/
 *.log
 public/salve-new-tab.zip
+public/salve-edge.zip
+public/downloads/salve-edge-v*.zip
+public/downloads/salve-edge-release-v*.zip
 public/downloads/salve-new-tab-v*.zip
 public/salve-safari.zip
 public/downloads/salve-safari-v*.zip

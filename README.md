@@ -114,6 +114,10 @@ Salve is free to install, and Chrome handles extension updates automatically. Re
 
 You can also open Salve in Chrome and choose **Use Salve for new tabs** for the store installation guide. The same guide is available in Settings; its page reminder stays hidden when you’re already using the extension.
 
+### Microsoft Edge preview
+
+A Microsoft Edge preview is available for Windows testing. See the [Edge preview guide](docs/EDGE.md) for the build and test steps. The public Edge Add-ons listing will be linked here after approval.
+
 ### Safari on Mac
 
 Safari can open Salve in every new tab using its built-in Homepage option. On your Mac, click **Use Salve for new tabs** on the page for a guided setup with a **Copy address** button. You can reopen the guide from Salve’s Settings.

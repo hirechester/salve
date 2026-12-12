@@ -17,7 +17,7 @@
       <a class="brand" href="/"><img src="/favicon.png" width="36" height="36" alt="">Salve</a>
       <h1>Privacy, with room to breathe.</h1>
       <p class="meta">Salve privacy policy · Effective December 9, 2026</p>
-      <p>Salve is a free new-tab experience provided by Ardens Technologies, LLC. This policy covers <a href="https://salve.page/">salve.page</a>, the Salve New Tab Chrome extension, and Salve’s optional Safari wrapper, including the legacy salve.me-9a6.workers.dev site.</p>
+      <p>Salve is a free new-tab experience provided by Ardens Technologies, LLC. This policy covers <a href="https://salve.page/">salve.page</a>, the Salve New Tab extensions for Chrome and Microsoft Edge, and Salve’s optional Safari wrapper, including the legacy salve.me-9a6.workers.dev site.</p>
     </header>
     <main>
       <h2>Your preferences stay in your browser</h2>
@@ -31,7 +31,7 @@
         <li><strong>Calendar, readings, and saints.</strong> Your browser sends the requested calendar date to Salve’s service. The service retrieves public information from LitCal, Daily Saints, and the Catholic Readings API. A saint portrait, when available, loads directly from Daily Saints on GitHub Pages and sends normal web-request information to that host. Opening Gospel, biography, credit, or other external links visits the linked service under its own privacy policy.</li>
         <li><strong>Service operation and security.</strong> Cloudflare hosts Salve and processes normal request information, including IP addresses, request paths, timestamps, and browser/request metadata, to deliver the service, enforce rate limits, and diagnose errors. Salve’s Worker is configured to redact query strings from its logs and traces. Application error messages record the endpoint and error status rather than ZIP codes or uploaded images. Cloudflare may process additional request information under its own policies.</li>
       </ul>
-      <p>Salve uses self-hosted font files. It does not include advertising or third-party analytics scripts, read your browsing history, or access the contents of your other tabs. The Chrome extension requests access only to <code>https://salve.page/*</code> to display Salve and preserve its site storage in the embedded new-tab experience.</p>
+      <p>Salve uses self-hosted font files. It does not include advertising or third-party analytics scripts, read your browsing history, or access the contents of your other tabs. The Chrome and Edge extensions request access only to <code>https://salve.page/*</code> to display Salve and preserve its site storage in the embedded new-tab experience.</p>
 
       <h2>How information is used and shared</h2>
       <p>Information is used to provide the features you choose, secure the service, and resolve technical problems. We do not sell personal data, use it for advertising, or build advertising profiles. Information is shared with the service providers described above only as needed for those features and operations, or when legally required. We do not receive your locally stored wallpaper image or use your settings to infer a religious-belief profile.</p>
@@ -39,7 +39,7 @@
       <p>Provider policies: <a href="https://www.cloudflare.com/privacypolicy/">Cloudflare</a>, <a href="https://open-meteo.com/en/terms">Open-Meteo</a>, <a href="https://unsplash.com/privacy">Unsplash</a>, and <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">GitHub</a>.</p>
 
       <h2>Storage, retention, and your choices</h2>
-      <p>Local preferences and uploaded wallpapers remain until you replace or remove them, clear Salve’s site data, or your browser removes that data. Remove your custom image in Settings. Clear the ZIP-code field and save to stop optional weather requests. Removing the extension restores Chrome’s usual new-tab behavior; it may leave salve.page site data in your browser, which you can clear separately. Data saved at the legacy workers.dev address is separate and must be cleared at that origin.</p>
+      <p>Local preferences and uploaded wallpapers remain until you replace or remove them, clear Salve’s site data, or your browser removes that data. Remove your custom image in Settings. Clear the ZIP-code field and save to stop optional weather requests. Removing the extension restores your browser’s usual new-tab behavior; it may leave salve.page site data in your browser, which you can clear separately. Data saved at the legacy workers.dev address is separate and must be cleared at that origin.</p>
       <p>The service caches shared public responses to reduce upstream requests: ZIP lookups for up to seven days, weather for 15 minutes, photo metadata for six hours, and daily calendar and saint information for up to one day. These caches are not individual user accounts or browsing histories. Browser caches may last longer. Operational logs and traces follow the retention periods configured by Cloudflare for the account’s plan; Salve does not maintain a separate user database. Service providers apply their own retention policies to information they receive.</p>
 
       <h2>Questions and updates</h2>

@@ -1,5 +1,5 @@
 import { execFileSync } from 'node:child_process';
-// Both browser packages use the same wrapper and version. No native Safari app
+// Chrome, Edge, and Safari use the same wrapper and version. No native Safari app
 // is built here; Apple's packager must run with Xcode on a Mac.
 execFileSync('python3', ['-c', `import zipfile,pathlib,json,shutil
 version = json.loads(pathlib.Path('extension/manifest.json').read_text())['version']
@@ -9,6 +9,8 @@ with zipfile.ZipFile('public/salve-new-tab.zip','w',zipfile.ZIP_DEFLATED) as arc
 downloads = pathlib.Path('public/downloads')
 downloads.mkdir(exist_ok=True)
 shutil.copyfile('public/salve-new-tab.zip', downloads / f'salve-new-tab-v{version}.zip')
+shutil.copyfile('public/salve-new-tab.zip', 'public/salve-edge.zip')
+shutil.copyfile('public/salve-new-tab.zip', downloads / f'salve-edge-v{version}.zip')
 with zipfile.ZipFile('public/salve-safari.zip','w',zipfile.ZIP_DEFLATED) as archive:
  for path in sorted(pathlib.Path('extension').iterdir()):
   archive.write(path, f'extension/{path.name}')
@@ -51,5 +53,32 @@ Privacy policy: https://salve.page/privacy
 
 The first store item must be created in the dashboard. A linked service account can automate later releases.
 This kit does not submit or publish the listing.
+''')
+ edge_package = f'salve-edge-v{version}.zip'
+ with zipfile.ZipFile(downloads / f'salve-edge-release-v{version}.zip', 'w', zipfile.ZIP_DEFLATED) as archive:
+  archive.write(downloads / edge_package, edge_package)
+  archive.write('docs/EDGE.md', 'WINDOWS-TEST-AND-PUBLISH.md')
+  archive.write('public/privacy.html', 'privacy-policy.html')
+  archive.write('extension/icon.png', 'artwork/store-logo-256.png')
+  for name, _ in required:
+   if name != 'store-icon-128.png':
+    archive.write(store_assets / name, f'artwork/{name}')
+  archive.writestr('START-HERE.txt', f'''Salve New Tab {version} - Microsoft Edge preview and submission kit
+
+1. Extract this release kit, then extract {edge_package} to a folder you will keep.
+2. In Microsoft Edge, open edge://extensions, enable Developer mode, and select Load unpacked.
+3. Select the extracted folder containing manifest.json and accept Edge's new-tab confirmation.
+4. Complete the Windows checklist in WINDOWS-TEST-AND-PUBLISH.md.
+5. Register Ardens Technologies, LLC for the free Microsoft Edge program in Partner Center.
+6. When ready for certification, upload only {edge_package}, not this entire release kit.
+
+The kit includes listing copy, permission explanations, hosted-frame disclosure, and artwork.
+This is a preview build for Windows testing, not a published Microsoft Edge Add-ons listing.
+The wrapper is identical to the shared Chrome package; Microsoft certification is separate.
+
+Website: https://salve.page/
+Support: https://salve.page/support
+Privacy: https://salve.page/privacy
+Public contact: help@ardens.app
 ''')
 `]);
