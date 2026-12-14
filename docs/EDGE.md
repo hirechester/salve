@@ -2,15 +2,17 @@
 
 [Back to Salve](../README.md)
 
+**Archived: Edge work is abandoned at the owner's request.** This page preserves previous preparation and research only. Do not resume registration, troubleshooting, support requests, publishing, validation, or alternate Edge installation work unless the owner explicitly reopens it.
+
 Microsoft’s extension store is [Microsoft Edge Add-ons](https://microsoftedge.microsoft.com/addons/). Publishers manage submissions in [Partner Center](https://partner.microsoft.com/dashboard/microsoftedge/overview). Registration for the **Microsoft Edge extension program is free**; it is separate from Chrome Web Store registration.
 
-## Current build
+## Archived preview build
 
 Salve’s Edge preview uses the same Manifest V3 wrapper and **v1.1.0** version as Chrome. The wrapper displays `https://salve.page/` in its new-tab iframe, with host access limited to that origin. Edge uses the same `chrome-extension:` scheme, so the site’s current framing policy already permits it.
 
 The Edge ZIP contains the unchanged shared extension files, with `manifest.json` at its root. There is no native Windows executable to compile. The package has no Chrome-specific name or description and no `update_url` or `key` field to remove for Edge.
 
-This is a build for Windows validation. It has not been tested in Edge on Windows or submitted to Microsoft. No public Salve listing exists on Edge Add-ons yet, and publisher enrollment is on hold because its public-contact requirements have not been shown to meet the owner's privacy constraints. The existing Chrome Web Store release provides a separate installation route to test in Edge. Keep public store-install buttons pointed to actual approved listings; add an Edge Add-ons install button only after the real Edge listing URL is known.
+This preview was prepared for Windows validation but has not been tested in Edge on Windows or submitted to Microsoft. No public Salve listing exists on Edge Add-ons. The owner abandoned Edge work after Partner Center blocked registration. The instructions below are historical reference, not an active testing or publication plan.
 
 ## Downloads
 
@@ -65,9 +67,9 @@ The current enrollment form explicitly says the **Contact address** is shown to 
 
 Switching to **Individual** is not a verified privacy solution. In [Microsoft's response to issue #719](https://github.com/microsoft/MicrosoftEdge-Extensions/issues/719#issuecomment-5292474001), a maintainer said they were unaware of a mechanism for Individual accounts to completely hide required public contact information. They did not give blanket approval for virtual offices or other non-residential addresses. [Issue #980](https://github.com/microsoft/MicrosoftEdge-Extensions/issues/980) reports the same customer-visible address wording even with Individual selected. Individual/Company enrollment is separate from Chrome's Trader/Non-trader declaration, and Microsoft says the account type cannot be changed after enrollment.
 
-No enrollment configuration meeting the owner's constraints has been verified. Keep Edge Add-ons enrollment and submission on hold unless a supported route that avoids personal disclosures is established from the actual controls and current requirements. Continue package validation and the existing Chrome Web Store installation route independently. Do not complete enrollment with personal details just to reach a later preview.
+No enrollment configuration meeting the owner's constraints was verified. The owner subsequently abandoned all Edge work, including alternate installation routes. A newly discovered enrollment option is not authorization to resume; wait for an explicit request to reopen Edge work. Do not complete enrollment with personal details just to reach a later preview.
 
-## Publisher registration and submission (conditional)
+## Archived publisher registration and submission notes
 
 1. Resolve the publisher privacy requirements above before enrollment. If an acceptable route is established, follow Microsoft’s [Edge developer registration guide](https://learn.microsoft.com/en-us/microsoft-edge/extensions-chromium/publish/create-dev-account). Publishing on behalf of **Ardens Technologies, LLC** uses accurate company information; do not select a different account type merely to bypass disclosure requirements. Some registration choices cannot be changed after enrollment.
 2. Complete Partner Center’s requested verification only after confirming that personal details will not become public. The approved public support contact is **help@ardens.app**.
