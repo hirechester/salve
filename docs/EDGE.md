@@ -2,7 +2,15 @@
 
 [Back to Salve](../README.md)
 
-**Archived: Edge work is abandoned at the owner's request.** This page preserves previous preparation and research only. Do not resume registration, troubleshooting, support requests, publishing, validation, or alternate Edge installation work unless the owner explicitly reopens it.
+The supported Edge setup is now a built-in startup/Home-page settings guide. Edge extension and store work remains abandoned; the extension preparation below is archived reference only. Do not resume registration, troubleshooting, support requests, publishing, extension validation, or alternate extension installation unless explicitly requested.
+
+## Startup and Home page
+
+Open [Salve](https://salve.page/) in desktop Edge and choose **Use Salve in Edge**, or reopen **Set up Edge start page** in Salve's Settings. Copy the address, then open Edge's **Settings → Start, home, and new tab page**. Under **On startup**, choose **Open custom sites** and add `https://salve.page/`; older versions use **When Edge starts → Open these pages → Add a new page**. To configure the Home shortcut, search Edge Settings for **home button**, enable it, and enter the same custom address.
+
+This is a website-only guide with no extension, Microsoft registration, or browser-setting permissions. It does not replace every new tab. See Microsoft's [startup-page instructions](https://support.microsoft.com/en-us/edge/change-your-browser-home-page); the managed-device [NewTabPageLocation policy](https://learn.microsoft.com/en-us/deployedge/microsoft-edge-policies/NewTabPageLocation) is not a regular personal-browser setting and is not part of this guide.
+
+## Archived extension research
 
 Microsoft’s extension store is [Microsoft Edge Add-ons](https://microsoftedge.microsoft.com/addons/). Publishers manage submissions in [Partner Center](https://partner.microsoft.com/dashboard/microsoftedge/overview). Registration for the **Microsoft Edge extension program is free**; it is separate from Chrome Web Store registration.
 
@@ -67,7 +75,7 @@ The current enrollment form explicitly says the **Contact address** is shown to 
 
 Switching to **Individual** is not a verified privacy solution. In [Microsoft's response to issue #719](https://github.com/microsoft/MicrosoftEdge-Extensions/issues/719#issuecomment-5292474001), a maintainer said they were unaware of a mechanism for Individual accounts to completely hide required public contact information. They did not give blanket approval for virtual offices or other non-residential addresses. [Issue #980](https://github.com/microsoft/MicrosoftEdge-Extensions/issues/980) reports the same customer-visible address wording even with Individual selected. Individual/Company enrollment is separate from Chrome's Trader/Non-trader declaration, and Microsoft says the account type cannot be changed after enrollment.
 
-No enrollment configuration meeting the owner's constraints was verified. The owner subsequently abandoned all Edge work, including alternate installation routes. A newly discovered enrollment option is not authorization to resume; wait for an explicit request to reopen Edge work. Do not complete enrollment with personal details just to reach a later preview.
+No enrollment configuration meeting the owner's constraints was verified. The owner abandoned Edge extension/store work, including alternate extension installation routes, and later reopened only the startup/Home-page website guide above. A newly discovered enrollment option is not authorization to resume extension/store work. Do not complete enrollment with personal details just to reach a later preview.
 
 ## Archived publisher registration and submission notes
 

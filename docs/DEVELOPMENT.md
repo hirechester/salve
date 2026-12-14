@@ -75,6 +75,8 @@ On a Mac with full Xcode, `npm run safari:prepare` creates the native macOS host
 
 See the [README installation guide](../README.md#make-salve-your-new-tab) for browser setup.
 
+Desktop Edge uses `src/edge-setup.ts` for an Edge-only footer reminder and a startup/Home-page settings dialog. It copies `https://salve.page/`, supports dismissal across tabs, and remains reopenable from Settings. It does not change browser settings, link to extension installation, or claim to replace every new tab. Edge extension/store work remains abandoned. Browser detection excludes Edge from the Chrome and Safari guides.
+
 For the Chrome Web Store release, see [the submission guide](CHROME-WEB-STORE.md) for copy-ready listing text, reviewer instructions, host-permission and hosted-frame disclosures, artwork requirements, and publisher setup. The public privacy policy is served from `public/privacy.html` at `https://salve.page/privacy` and linked from Settings. The wrapper remains v1.1.0 for website-only and listing changes.
 
 Use `https://salve.page/support` as the store Support URL. It is a public static page from `public/support.html`, with no login or JavaScript requirement, linking to `help@ardens.app` and common help topics. The page remains reachable independently of the source repository’s visibility or GitHub Issues settings. The README and app Settings link to it.

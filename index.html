@@ -60,6 +60,7 @@
       <div class="quiet-controls">
         <button type="button" class="browser-setup-button" id="safari-setup-reminder" aria-haspopup="dialog" aria-controls="safari-setup-dialog" hidden><img src="/safari.svg" width="20" height="20" alt="" aria-hidden="true" /><span>Use Salve for new tabs</span></button>
         <button type="button" class="browser-setup-button" id="chrome-setup-reminder" aria-haspopup="dialog" aria-controls="chrome-setup-dialog" hidden><img src="/chrome.svg" width="20" height="20" alt="" aria-hidden="true" /><span>Use Salve for new tabs</span></button>
+        <button type="button" class="browser-setup-button" id="edge-setup-reminder" aria-haspopup="dialog" aria-controls="edge-setup-dialog" hidden><img src="/edge.svg" width="20" height="20" alt="" aria-hidden="true" /><span>Use Salve in Edge</span></button>
         <button class="icon-button" id="next-photo" aria-label="Next wallpaper" title="Next wallpaper"></button>
         <button class="icon-button" id="pin-photo" aria-label="Keep this photo" title="Keep this photo" aria-pressed="false"></button>
         <span class="control-divider" aria-hidden="true"></span>
@@ -119,6 +120,11 @@
           <h3>At home in Chrome</h3>
           <p class="section-description">Bring Salve to every new tab.</p>
           <button type="button" class="setup-guide-button" id="chrome-setup-settings" aria-haspopup="dialog" aria-controls="chrome-setup-dialog">Set up Chrome new tabs</button>
+        </section>
+        <section class="settings-section" id="edge-settings-section" hidden>
+          <h3>At home in Edge</h3>
+          <p class="section-description">Start Edge with a quieter view.</p>
+          <button type="button" class="setup-guide-button" id="edge-setup-settings" aria-haspopup="dialog" aria-controls="edge-setup-dialog">Set up Edge start page</button>
         </section>
         <p class="privacy-note">Made for a quieter beginning. Settings stay in this browser. <a href="/privacy" target="_blank" rel="noopener noreferrer">Privacy policy</a> · <a href="/support" target="_blank" rel="noopener noreferrer">Support</a></p>
         <details class="credits"><summary>Sources & credits</summary><p>Weather by <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo</a>. Modern US celebrations by <a href="https://litcal.johnromanodorazio.com/" target="_blank" rel="noopener noreferrer">LitCal</a>. Daily saints by <a href="https://github.com/ACoci86/daily-saints" target="_blank" rel="noopener noreferrer">Daily Saints</a>, a community source following the traditional pre-1970 calendar; names for all 366 days are bundled as a fallback. Quotes from the <a href="https://github.com/cpbjr/catholic-readings-api" target="_blank" rel="noopener noreferrer">Catholic Readings API</a>, with public-domain Douay-Rheims Scripture when no quote is available. Photography from Unsplash. Google Fonts are self-hosted; licenses are included with the font files.</p></details>
@@ -189,6 +195,20 @@
         </section>
       </div>
       <div class="browser-setup-actions"><button type="button" class="save-button" id="chrome-setup-done">Got it</button></div>
+    </dialog>
+    <dialog class="browser-setup-dialog edge-setup-dialog" id="edge-setup-dialog" aria-labelledby="edge-setup-title">
+      <div class="dialog-heading"><div><p class="eyebrow">YOUR EDGE START PAGE</p><h2 id="edge-setup-title">Begin with a quieter view.</h2></div><button type="button" class="close-button" id="close-edge-setup" aria-label="Close Edge setup">×</button></div>
+      <p class="setup-intro">Open Salve when Edge starts, or keep it a click away with the Home button. No extension needed.</p>
+      <label for="edge-setup-url">Your Salve address</label>
+      <div class="browser-copy-row"><input type="text" id="edge-setup-url" readonly spellcheck="false" /><button type="button" class="setup-guide-button" id="copy-edge-url">Copy address</button></div>
+      <p class="field-note browser-copy-status" id="edge-copy-status" role="status" aria-live="polite"></p>
+      <ol class="browser-setup-steps">
+        <li>Open <strong>Edge → Settings → Start, home, and new tab page</strong>.<span>You may see “Start, home, and new tabs” in some versions.</span></li>
+        <li>Under <strong>On startup</strong>, choose <strong>Open custom sites</strong>, then add the Salve address.<span>Some versions call this “When Edge starts → Open these pages.” Choose Add a new page, paste the address, and save.</span></li>
+        <li>For a Home shortcut, search Edge Settings for <strong>home button</strong>. Turn it on and set its custom address to Salve.<span>The Home button opens Salve whenever you need a moment to pause.</span></li>
+      </ol>
+      <p class="field-note">These settings change your startup page and Home button. Edge’s regular settings don’t offer a custom address for every new tab.</p>
+      <div class="browser-setup-actions"><button type="button" class="save-button" id="edge-setup-done">Got it</button></div>
     </dialog>
     <script type="module" src="/src/main.ts"></script>
   </body>

@@ -4,6 +4,7 @@ import { createFontPicker } from './font-picker';
 import { prepareLocalWallpaper, readLocalWallpaper, saveLocalWallpaper } from './local-wallpaper';
 import { initializeSafariSetup } from './safari-setup';
 import { initializeChromeSetup } from './chrome-setup';
+import { initializeEdgeSetup } from './edge-setup';
 
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
 const input = (id: string) => $<HTMLInputElement>(id);
@@ -473,6 +474,7 @@ applySettings();
 renderLocalWallpaper();
 initializeSafariSetup(() => { if (settingsDialog.open) settingsDialog.close(); });
 initializeChromeSetup(() => { if (settingsDialog.open) settingsDialog.close(); });
+initializeEdgeSetup(() => { if (settingsDialog.open) settingsDialog.close(); });
 if (document.documentElement.hasAttribute('data-wallpaper-pending')) {
   initialWallpaperTimer = setTimeout(initialWallpaperFailed, 12000);
 }

@@ -102,7 +102,7 @@ Weather is optional. Leave the ZIP code blank if you'd rather keep the page even
 
 ## Make Salve your new tab
 
-Salve uses one hosted page for **Chrome and Safari on Mac**, so new features arrive in both automatically. Each browser keeps its own preferences and uploaded wallpapers.
+Salve uses one hosted page for **Chrome and Safari on Mac**, and can also be your **Edge startup and Home page**. Website updates arrive automatically. Each browser keeps its own preferences and uploaded wallpapers.
 
 ### Chrome
 
@@ -114,9 +114,15 @@ Salve is free to install, and Chrome handles extension updates automatically. Re
 
 You can also open Salve in Chrome and choose **Use Salve for new tabs** for the store installation guide. The same guide is available in Settings; its page reminder stays hidden when you’re already using the extension.
 
-### Microsoft Edge preview
+### Microsoft Edge
 
-A Microsoft Edge preview is available for Windows testing. See the [Edge preview guide](docs/EDGE.md) for the build and test steps. The public Edge Add-ons listing will be linked here after approval.
+Open [Salve](https://salve.page/) in desktop Edge and choose **Use Salve in Edge** for a guide with a **Copy address** button. You can reopen it from Salve’s Settings.
+
+1. Open **Edge → Settings → Start, home, and new tab page**.
+2. Under **On startup**, choose **Open custom sites** and add **https://salve.page/**. In some versions, this is **When Edge starts → Open these pages → Add a new page**.
+3. For a Home shortcut, search Edge Settings for **home button**, turn it on, and set its custom address to **https://salve.page/**.
+
+This setup needs no extension or Microsoft account. It controls startup and the Home button; Edge’s regular settings don’t offer a custom address for every new tab.
 
 ### Safari on Mac
 
