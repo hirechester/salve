@@ -10,7 +10,7 @@ Salve’s Edge preview uses the same Manifest V3 wrapper and **v1.1.0** version 
 
 The Edge ZIP contains the unchanged shared extension files, with `manifest.json` at its root. There is no native Windows executable to compile. The package has no Chrome-specific name or description and no `update_url` or `key` field to remove for Edge.
 
-This is a build for Windows validation and a future Edge Add-ons submission. It has not been tested in Edge on Windows or submitted to Microsoft. No public Salve listing exists on Edge Add-ons yet. Keep public store-install buttons pointed to actual approved listings; add an Edge-specific app setup flow only after the real Edge listing URL is known.
+This is a build for Windows validation. It has not been tested in Edge on Windows or submitted to Microsoft. No public Salve listing exists on Edge Add-ons yet, and publisher enrollment is on hold because its public-contact requirements have not been shown to meet the owner's privacy constraints. The existing Chrome Web Store release provides a separate installation route to test in Edge. Keep public store-install buttons pointed to actual approved listings; add an Edge Add-ons install button only after the real Edge listing URL is known.
 
 ## Downloads
 
@@ -21,6 +21,16 @@ This is a build for Windows validation and a future Edge Add-ons submission. It 
 
 The build command is `npm run build`. Packaging uses the shared version from `extension/manifest.json`, so Edge and Chrome do not drift. Future wrapper changes require a version bump and separate store submissions; hosted app updates reach the embedded page directly.
 
+## Test the existing store release in Edge
+
+[Microsoft documents installing Chrome Web Store extensions in Edge](https://support.microsoft.com/en-us/edge/add-turn-off-or-remove-extensions-in-microsoft-edge). This route uses the already published Salve package and requires no Microsoft publisher enrollment or additional Microsoft publisher contact details. It does not create an Edge Add-ons listing or establish Microsoft certification, and it does not change the Chrome listing's existing publisher disclosures.
+
+1. In desktop **Microsoft Edge**, open [Salve's Chrome Web Store listing](https://chromewebstore.google.com/detail/salve-new-tab/hpehdhkninjdcphbbiakhhhkahihblcf).
+2. Select **Get extension** in Edge's banner or **Get** on the page. Some versions may show **Add to Chrome** instead.
+3. If prompted to **Allow extensions from other stores**, select **Allow**. Review the permissions and confirm **Add extension**. The other-stores setting is also available at `edge://extensions`.
+4. Open a new tab. If Edge disables the new-tab override, open `edge://extensions`, review its warning, and enable Salve.
+5. Run the validation checklist below. Remove any unpacked Salve copy first so two copies do not compete for the new-tab page.
+
 ## Windows installation for testing
 
 1. Install or update the stable version of **Microsoft Edge**.
@@ -30,7 +40,7 @@ The build command is `npm run build`. Packaging uses the shared version from `ex
 5. Select the extracted folder containing `manifest.json`.
 6. Open a new tab. Accept Edge’s confirmation for Salve to control the new-tab page if prompted. If Edge disables the extension, review its warning and enable Salve on the extensions page.
 
-This is a developer testing workflow. The intended public installation path is Edge Add-ons after approval. Remove the unpacked copy before validating the eventual store version, so two copies do not compete for the new-tab override.
+This is a developer testing workflow. The existing Chrome Web Store package can also be tested using the preceding section. Remove the unpacked copy before validating a store version, so two copies do not compete for the new-tab override.
 
 ## Windows validation checklist
 
@@ -47,10 +57,20 @@ Record the Windows version, Edge version, and whether Edge’s tracking-preventi
 
 The hosted app deliberately does not show Chrome installation reminders in Edge. An installed Edge new-tab view should not show an unrelated Chrome setup prompt.
 
-## Publisher registration and submission
+## Publisher privacy before Edge Add-ons enrollment
 
-1. Follow Microsoft’s [Edge developer registration guide](https://learn.microsoft.com/en-us/microsoft-edge/extensions-chromium/publish/create-dev-account). Use the **Company** account type for **Ardens Technologies, LLC**, with accurate company details. Some registration choices cannot be changed after enrollment.
-2. Complete Partner Center’s requested verification. The public support contact is **help@ardens.app**.
+Never enter or publish the owner's home address, personal phone, or personal email as public publisher contact information. The user has no separate business mailing address or business phone and does not plan to obtain either. Do not make the release depend on buying them or waiting for a support response.
+
+The current enrollment form explicitly says the **Contact address** is shown to customers in the developer profile. Microsoft's [publishing guide](https://learn.microsoft.com/en-us/microsoft-edge/extensions/publish/publish-extension#step-5-enter-properties-describing-the-extension) separately identifies the publisher name, website, and support contact as public listing fields. The absence of an address in one existing extension's listing data does not establish that enrollment information is private in every profile or region.
+
+Switching to **Individual** is not a verified privacy solution. In [Microsoft's response to issue #719](https://github.com/microsoft/MicrosoftEdge-Extensions/issues/719#issuecomment-5292474001), a maintainer said they were unaware of a mechanism for Individual accounts to completely hide required public contact information. They did not give blanket approval for virtual offices or other non-residential addresses. [Issue #980](https://github.com/microsoft/MicrosoftEdge-Extensions/issues/980) reports the same customer-visible address wording even with Individual selected. Individual/Company enrollment is separate from Chrome's Trader/Non-trader declaration, and Microsoft says the account type cannot be changed after enrollment.
+
+No enrollment configuration meeting the owner's constraints has been verified. Keep Edge Add-ons enrollment and submission on hold unless a supported route that avoids personal disclosures is established from the actual controls and current requirements. Continue package validation and the existing Chrome Web Store installation route independently. Do not complete enrollment with personal details just to reach a later preview.
+
+## Publisher registration and submission (conditional)
+
+1. Resolve the publisher privacy requirements above before enrollment. If an acceptable route is established, follow Microsoft’s [Edge developer registration guide](https://learn.microsoft.com/en-us/microsoft-edge/extensions-chromium/publish/create-dev-account). Publishing on behalf of **Ardens Technologies, LLC** uses accurate company information; do not select a different account type merely to bypass disclosure requirements. Some registration choices cannot be changed after enrollment.
+2. Complete Partner Center’s requested verification only after confirming that personal details will not become public. The approved public support contact is **help@ardens.app**.
 3. After the Windows checklist passes, create a new extension in the Edge workspace and upload **`salve-edge-v1.1.0.zip`**. Do not upload the whole release kit, Safari kit, or an extracted folder.
 4. Set the intended availability to **Public**, with the desired markets. Salve is free, with no account, subscription, or in-app purchase. The app is English; weather supports US ZIP codes, and the liturgical/Gospel content follows the modern US calendar.
 5. Complete the listing, permission/privacy declarations, and certification testing notes below. Review Microsoft’s current prompts; their wording may differ from Chrome’s.
