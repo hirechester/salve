@@ -5,8 +5,9 @@ Copy-ready listing and review details for the existing **Salve New Tab v1.1.0** 
 ## Publisher setup
 
 - Publisher display name: **Ardens Technologies, LLC**.
-- Public support/contact email: **help@ardens.app**. Add and verify this address in the developer dashboard; the Google sign-in account can remain `chester@ardens.app`.
-- Trader declaration: publishing Salve for the LLC is a business/professional activity even though Salve is free. Complete the trader verification using the company’s accurate legal details. The dashboard identifies which contact/address information will be public.
+- Public support/contact email: **help@ardens.app**. Add and verify this address in the developer dashboard; the private Google sign-in account does not need to be the public contact address.
+- Publisher privacy is a standing requirement: never publish the owner's home address, personal phone number, personal email, or other private details. Check which fields will be public before enrollment, verification, or submission, including information inherited from a linked Google Payments profile. If a platform requires public contact details, resolve an acceptable business-contact alternative before proceeding.
+- Trader declaration depends on the actual business/professional purpose and current requirements; neither an LLC name nor a free price determines it alone. Do not make an inaccurate declaration to avoid disclosure. The user confirmed saving **Non-trader** and deleting the separate public publisher address on December 14, 2026. Do not change that selection without instruction. The public listing was still showing the old Trader information when last checked; verify that both the previous address and personal phone have disappeared after the update propagates. Do not copy those private values into documentation or logs.
 - Enable the Google account security checks required by the dashboard.
 - Recommended: enable email notifications for review completion and publication. Trusted testers, spotlight, organization publishing, and the store support-hub toggle are optional for this public release.
 
@@ -153,7 +154,7 @@ Source: https://github.com/hirechester/salve
 
 The release kit at `public/downloads/salve-chrome-web-store-v1.1.0.zip` contains the extension ZIP, this submission guide, a copy of the privacy policy, a 128×128 PNG store icon, 1280×800 PNG screenshots of the actual Salve interface, and a 440×280 small promo tile. Extract the kit first; upload its inner extension ZIP. Upload the icon and at least one screenshot; use the new-tab screenshot first and the settings screenshot second. Upload `artwork/small-promo-440x280.png` in the small promo field; the image is also available separately at `https://salve.page/downloads/salve-small-promo-440x280.png`. The existing README screenshots have different dimensions and should not be uploaded as store screenshots. A 1400×560 marquee image and promotional video can be added later.
 
-1. Finish the publisher profile, verify the public contact email, and complete trader verification.
+1. Finish the publisher profile, verify the public contact email, and ensure the trader declaration is accurate. Review all public identity/contact fields before submission; preserve the owner's personal-information privacy requirement.
 2. In **Items → New item**, upload the extension ZIP (not the release-kit ZIP or Safari source kit). `manifest.json` must be at the ZIP root.
 3. Paste the listing fields, upload the store icon/screenshots, and supply website, support, and privacy links.
 4. Complete privacy and permission disclosures, and add the reviewer instructions under **Test instructions**, including the hosted-iframe explanation. Answer any remote-code field if the dashboard provides one.

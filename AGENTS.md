@@ -16,4 +16,12 @@
 - Unsplash API photos must use returned image URLs, visible photographer/Unsplash credit, and selection tracking. Keep the bundled fallback usable without an API key.
 - Use the browser's local calendar date for daily behavior. LitCal date fields describe calendar days, not instants to shift into another timezone.
 
+## Publisher privacy — standing user preference
+
+- Never expose the owner's personal details, including a home address, personal phone number, or personal email, in store listings, developer profiles, project materials, screenshots, release artifacts, or logs. General authorization to deploy or publish does not authorize disclosure of personal information. Record this preference without copying the private values into project memory.
+- Approved public publisher identity and contact details are **Ardens Technologies, LLC**, **help@ardens.app**, and the project's official website. Use these in public materials.
+- Before publisher enrollment, verification, or publication, establish which identity/contact fields the platform displays publicly, including details inherited from a linked payments or business profile. Explain any public disclosure requirement before the user enters or submits personal information. If publishing would expose personal details, stop that publishing step and find an acceptable privacy-preserving alternative.
+- Do not infer Trader status solely from an LLC name or a free price. The declaration must reflect the actual business/professional purpose and current platform requirements; never recommend an inaccurate declaration to hide contact information.
+- On December 14, 2026, the user confirmed saving **Non-trader** in the Chrome Web Store dashboard and deleting the separate public publisher address. Preserve that user-selected configuration unless instructed otherwise. Public removal of the previous address and phone had not yet been verified; check the signed-out listing after updates propagate and report only redacted results.
+
 See README.md for features and new-tab installation, and docs/DEVELOPMENT.md for commands, deployment, and data sources.
